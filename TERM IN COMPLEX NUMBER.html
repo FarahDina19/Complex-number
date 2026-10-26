@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive Learning: Complex Numbers & Imaginary Numbers">
+    <title>Interactive Module: Complex Numbers</title>
+    
+    <style>
+        /* ═══════════════════════════════════════════════════ */
+        /* PREMIUM STYLING & ROOT VARIABLES                    */
+        /* ═══════════════════════════════════════════════════ */
+        :root {
+            /* Colors - Semantic */
+            --primary: #3b82f6;
+            --secondary: #10b981;
+            --accent: #8b5cf6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #22c55e;
+            
+            /* Complex Number Colors (As requested) */
+            --real-color: #3b82f6;      /* Blue for real part */
+            --imag-color: #ef4444;      /* Red for imaginary part */
+            --modulus-color: #10b981;   /* Green for modulus */
+            --argument-color: #8b5cf6;  /* Purple for argument */
+            
+            /* Backgrounds */
+            --bg-main: #f8fafc;        /* Main content background */
+            --bg-card: #ffffff;
+            --bg-input: #f1f5f9;
+            --bg-dark: #1e293b;
+            --bg-sidebar: rgba(255, 255, 255, 0.65); /* Glassmorphism */
+            
+            /* Text */
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --text-light: #ffffff;
+            
+            /* Shadows (More sophisticated) */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 10px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.07);
+            --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.1);
+            
+            /* Spacing */
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 20px;
+            --space-lg: 32px;
+            --space-xl: 48px;
+            
+            /* Transitions */
+            --transition-fast: 150ms ease;
+            --transition-normal: 300ms ease;
+            --transition-slow: 500ms ease;
+            
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+            
+            /* Layout */
+            --sidebar-width: 280px;
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* RESET & BASE STYLES                                 */
+        /* ═══════════════════════════════════════════════════ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-main);
+            background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* PREMIUM LAYOUT & NAVIGATION                         */
+        /* ═══════════════════════════════════════════════════ */
+        
+        .premium-layout {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) 1fr;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            padding: var(--space-md);
+            overflow-y: auto;
+            transition: transform var(--transition-normal);
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: var(--space-sm) 0;
+            margin-bottom: var(--space-md);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .sidebar-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: var(--space-sm) var(--space-md);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+        
+        .sidebar-menu li a:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+        }
+        
+        .sidebar-menu li a.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .sidebar-menu li a.completed {
+            color: var(--text-muted);
+        }
+        
+        /* Checkmark for completed */
+        .sidebar-menu li a.completed::after {
+            content: '✓';
+            font-weight: 700;
+            color: var(--success);
+            position: absolute;
+            right: var(--space-md);
+            font-size: 1.1rem;
+        }
+        
+        .sidebar-menu li a.active.completed::after {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .main-content {
+            grid-column: 2 / 3;
+            padding: var(--space-lg);
+            padding-bottom: 100px; /* Space for footer */
+        }
+        
+        .content-footer {
+            position: fixed;
+            bottom: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-md) var(--space-lg);
+            background: var(--bg-card);
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            z-index: 900;
+            transition: left var(--transition-normal);
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* REFINED COMPONENTS (Cards, Buttons, Inputs)         */
+        /* ═══════════════════════════════════════════════════ */
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.5s ease;
+        }
+        
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-lg);
+        }
+        
+        h1 {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-sm);
+        }
+        
+        h2 {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-md);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: var(--space-sm);
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+            color: var(--text-primary);
+        }
+        
+        h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+            color: var(--text-secondary);
+        }
+        
+        p {
+            margin-bottom: var(--space-sm);
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+            text-decoration: none;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 2px solid #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            border-color: var(--primary);
+        }
+        
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--bg-input);
+            border-color: #e2e8f0;
+        }
+        
+        input[type="text"],
+        input[type="number"] {
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            transition: all var(--transition-fast);
+            width: 100%;
+            font-family: 'Courier New', monospace;
+            background: var(--bg-card);
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        input.correct {
+            border-color: var(--success);
+            background-color: rgba(34, 197, 94, 0.05);
+        }
+        
+        input.incorrect {
+            border-color: var(--danger);
+            background-color: rgba(239, 68, 68, 0.05);
+            animation: shake 0.5s;
+        }
+        
+        .input-group {
+            margin-bottom: var(--space-md);
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: var(--space-xs);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .input-row {
+            display: flex;
+            gap: var(--space-sm);
+            align-items: center;
+        }
+        
+        .input-inline {
+            display: inline-block;
+            width: 100px;
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* COLOR-CODING (As requested)                         */
+        /* ═══════════════════════════════════════════════════ */
+        
+        .real-part {
+            color: var(--real-color);
+            font-weight: 700;
+        }
+        
+        .imag-part {
+            color: var(--imag-color);
+            font-weight: 700;
+        }
+        
+        .modulus {
+            color: var(--modulus-color);
+            font-weight: 700;
+        }
+        
+        .argument {
+            color: var(--argument-color);
+            font-weight: 700;
+        }
+        
+        .color-legend {
+            display: flex;
+            gap: var(--space-lg);
+            flex-wrap: wrap;
+            padding: var(--space-md);
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            margin: var(--space-md) 0;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-sm);
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* FEEDBACK & INFO BOXES (Refined)                     */
+        /* ═══════════════════════════════════════════════════ */
+        
+        .feedback {
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            margin: var(--space-md) 0;
+            display: none;
+            animation: slideIn 0.3s ease;
+            font-size: 1.05rem;
+        }
+        
+        .feedback.show { display: block; }
+        .feedback.success { background-color: rgba(34, 197, 94, 0.1); border-left: 4px solid var(--success); color: #166534; }
+        .feedback.error { background-color: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger); color: #991b1b; }
+        .feedback.hint { background-color: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--warning); color: #92400e; }
+        
+        .info-box { background: rgba(59, 130, 246, 0.1); border-left: 4px solid var(--primary); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-md) 0; }
+        .warning-box { background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--warning); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-md) 0; }
+        .success-box { background: rgba(34, 197, 94, 0.1); border-left: 4px solid var(--success); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-md) 0; }
+        .example-box { background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-lg); margin: var(--space-md) 0; border: 2px dashed var(--primary); }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* OTHER COMPONENTS (Canvas, Tables, etc.)             */
+        /* ═══════════════════════════════════════════════════ */
+        
+        .canvas-container {
+            position: relative;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            box-shadow: var(--shadow-md);
+            margin: var(--space-md) 0;
+            border: 1px solid #e2e8f0;
+        }
+        
+        #argandCanvas {
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-sm);
+            cursor: crosshair;
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+            background: white;
+        }
+        
+        .canvas-controls {
+            margin-top: var(--space-md);
+            display: flex;
+            gap: var(--space-sm);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .formula-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            margin: var(--space-md) 0;
+            color: white;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .formula-box .formula {
+            font-size: 2rem;
+            font-family: 'Courier New', monospace;
+            margin: var(--space-md) 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .formula-explanation {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: var(--space-md);
+            margin-top: var(--space-md);
+            backdrop-filter: blur(10px);
+            text-align: left;
+        }
+        .formula-explanation p { color: white; }
+        
+        .objectives { background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-lg); margin: var(--space-lg) 0; }
+        .objectives ul { list-style: none; padding-left: 0; }
+        .objectives li { padding: var(--space-sm); margin-bottom: var(--space-sm); background: var(--bg-card); border-radius: var(--radius-sm); border-left: 4px solid var(--primary); }
+        .objectives li::before { content: '✓'; color: var(--success); font-weight: 700; margin-right: var(--space-sm); }
+        
+        .converter-tool { background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-lg); margin: var(--space-md) 0; }
+        .tabs { display: flex; gap: var(--space-xs); border-bottom: 2px solid #e2e8f0; margin-bottom: var(--space-lg); }
+        .tab { padding: var(--space-sm) var(--space-lg); background: transparent; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-size: 1rem; font-weight: 600; color: var(--text-secondary); transition: all var(--transition-fast); }
+        .tab:hover { color: var(--primary); }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        .form-display { background: var(--bg-card); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-sm) 0; border: 2px solid #e2e8f0; font-family: 'Courier New', monospace; font-size: 1.1rem; }
+        .form-label { font-size: 0.9rem; color: var(--text-secondary); font-weight: 600; margin-bottom: var(--space-xs); display: block; }
+        
+        /* Premium Table Style */
+        .premium-table {
+            width: 100%;
+            margin-top: var(--space-sm);
+            border-collapse: collapse;
+        }
+        .premium-table th,
+        .premium-table td {
+            padding: var(--space-md);
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .premium-table th {
+            background: rgba(59, 130, 246, 0.1);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .premium-table tr:nth-child(even) {
+            background: var(--bg-input);
+        }
+        .premium-table tr:hover {
+            background: #e2e8f0;
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* RESPONSIVE DESIGN                                   */
+        /* ═══════════════════════════════════════════════════ */
+        
+        @media (max-width: 1024px) {
+            .premium-layout {
+                grid-template-columns: 1fr; /* Stack layout */
+            }
+            
+            .sidebar {
+                position: relative; /* Becomes a header */
+                width: 100%;
+                height: auto;
+                backdrop-filter: none;
+                background: var(--bg-card);
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+                box-shadow: var(--shadow-md);
+            }
+            
+            .sidebar-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .sidebar-menu li a {
+                padding: var(--space-sm);
+                font-size: 0.9rem;
+            }
+            
+            .sidebar-menu li a.completed::after {
+                display: none; /* Hide checkmarks on mobile for space */
+            }
+            
+            .main-content {
+                grid-column: 1 / 2;
+                padding: var(--space-md);
+                padding-bottom: 100px;
+            }
+            
+            .content-footer {
+                left: 0;
+                padding: var(--space-sm) var(--space-md);
+            }
+            
+            .split-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .card { padding: var(--space-md); }
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.5rem; }
+            .btn { padding: 10px 20px; font-size: 0.95rem; }
+            .formula-box .formula { font-size: 1.5rem; }
+            .color-legend { flex-direction: column; }
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* ANIMATIONS                                          */
+        /* ═══════════════════════════════════════════════════ */
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .celebrate {
+            animation: celebrate 0.6s ease;
+        }
+        
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+        
+        /* ═══════════════════════════════════════════════════ */
+        /* UTILITY & PRINT STYLES                              */
+        /* ═══════════════════════════════════════════════════ */
+        
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: var(--space-xs); }
+        .mt-2 { margin-top: var(--space-md); }
+        .mb-1 { margin-bottom: var(--space-xs); }
+        .mb-2 { margin-bottom: var(--space-md); }
+        .hidden { display: none !important; }
+        .gap-sm { gap: var(--space-sm); }
+        .gap-md { gap: var(--space-md); }
+        
+        @media print {
+            body {
+                background: none;
+                color: black;
+            }
+            
+            .premium-layout {
+                display: block;
+            }
+            
+            .sidebar, .content-footer, .btn, .canvas-controls, .input-group, .feedback, .converter-tool .tabs {
+                display: none !important;
+            }
+            
+            .main-content {
+                padding: 0;
+                margin: 0;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                padding: var(--space-md);
+                margin-bottom: var(--space-md);
+                page-break-inside: avoid;
+            }
+            
+            .formula-box {
+                background: #f4f4f4;
+                color: black;
+                border: 1px solid #ccc;
+            }
+            .formula-box .formula { text-shadow: none; }
+            .formula-explanation { background: #fafafa; }
+            .formula-explanation p { color: black; }
+            
+            .info-box, .warning-box, .success-box, .example-box {
+                background: #f9f9f9;
+                border-left: 4px solid #ddd;
+            }
+            
+            #argandCanvas {
+                max-width: 500px !important;
+                border: 1px solid #aaa;
+            }
+            
+            .premium-table th, .premium-table td {
+                border-bottom: 1px solid #aaa;
+            }
+            .premium-table th { background: #eee; }
+            .premium-table tr:nth-child(even) { background: #f9f9f9; }
+            
+            a { text-decoration: none; color: inherit; }
+            .real-part { color: #0000DD; }
+            .imag-part { color: #DD0000; }
+            .modulus { color: #008800; }
+            .argument { color: #880088 !important; }
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <div class="premium-layout">
+        <nav class="sidebar" id="sidebarNav">
+            <div class="sidebar-header" onclick="goToSection(0)">
+                <h3>Interactive Module: Complex Numbers</h3>
+            </div>
+            <ul class="sidebar-menu" id="navigationMenu">
+                </ul>
+        </nav>
+        
+        <main class="main-content">
+            
+            <header class="card" id="section-header">
+                <h1>🗺️ Welcome to the Complex Number Module</h1>
+                <p class="subtitle">
+                    Explore the magical world of numbers that go beyond the real number line! 
+                    Discover how <span class="imag-part">√-1</span> opens up a new dimension in mathematics.
+                </p>
+                
+                <div class="objectives">
+                    <h3>🎯 Learning Objectives:</h3>
+                    <ul>
+                        <li>Understand the concept of imaginary numbers (i) and complex numbers (a + bi)</li>
+                        <li>Accurately plot complex numbers on an Argand Diagram</li>
+                        <li>Convert between rectangular, polar, and trigonometric forms</li>
+                        <li>Calculate the modulus and argument of a complex number</li>
+                        <li>Understand and apply the concept of conjugates</li>
+                    </ul>
+                </div>
+            </header>
+            
+            <section class="card hidden" id="section-intro">
+                <h2>1. Introduction to Imaginary Numbers</h2>
+                
+                <div class="example-box">
+                    <h3>🔍 The Basic Problem</h3>
+                    <p style="font-size: 1.2rem; margin: var(--space-md) 0;">
+                        Try to solve this equation: <strong>x² = -1</strong>
+                    </p>
+                    <p>
+                        🤯 In the world of real numbers, this is IMPOSSIBLE! 
+                        Why? A positive number squared = positive. A negative number squared = also positive!
+                    </p>
+                    <p style="margin-top: var(--space-md);">
+                        💡 But... what if we <strong>DEFINE</strong> a new number? 
+                        Introducing: <span class="imag-part" style="font-size: 1.5rem;">i = √-1</span>
+                    </p>
+                </div>
+                
+                <div class="info-box">
+                    <h4>✨ The Birth of Imaginary Numbers</h4>
+                    <p>
+                        In the 16th century, mathematician Gerolamo Cardano introduced the concept of √-1 
+                        to solve cubic equations. Initially considered "impossible" or "imaginary,"
+                        it proved to be incredibly powerful and is used in engineering, physics, and computer graphics!
+                    </p>
+                </div>
+                
+                <div class="formula-box">
+                    <div class="formula">
+                        <span class="imag-part">i = √-1</span>
+                    </div>
+                    <div class="formula">
+                        <span class="imag-part">i² = -1</span>
+                    </div>
+                    <div class="formula-explanation">
+                        <p><strong>Properties of i:</strong></p>
+                        <p>i¹ = i</p>
+                        <p>i² = -1</p>
+                        <p>i³ = i² × i = -1 × i = -i</p>
+                        <p>i⁴ = i² × i² = -1 × -1 = 1</p>
+                        <p>The pattern repeats every 4 powers!</p>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>🎯 Quick Check: What is the value of i² ?</label>
+                    <input type="text" id="check-i-squared" placeholder="Enter your answer...">
+                    <button class="btn btn-primary mt-1" onclick="checkISquared()">Check</button>
+                </div>
+                <div class="feedback" id="feedback-i-squared"></div>
+                
+            </section>
+            
+            <section class="card hidden" id="section-complex">
+                <h2>2. The Complex World</h2>
+                
+                <div class="formula-box">
+                    <div class="formula">
+                        z = <span class="real-part">a</span> + <span class="imag-part">b</span>i
+                    </div>
+                    <div class="formula-explanation">
+                        <p><strong>Complex Number</strong> = <span class="real-part">Real Part</span> + <span class="imag-part">Imaginary Part</span></p>
+                        <p>
+                            • <span class="real-part">a</span> = Real part (a regular number)<br>
+                            • <span class="imag-part">b</span> = Imaginary coefficient (the number before i)<br>
+                            • <span class="imag-part">i</span> = Imaginary unit (√-1)
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="color-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--real-color);"></div>
+                        <span><strong>Real Part (a)</strong></span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--imag-color);"></div>
+                        <span><strong>Imaginary Part (bi)</strong></span>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h4>📚 Examples of Complex Numbers:</h4>
+                    <p><strong>z₁ = <span class="real-part">3</span> + <span class="imag-part">4i</span></strong> → a=3, b=4</p>
+                    <p><strong>z₂ = <span class="real-part">-2</span> + <span class="imag-part">5i</span></strong> → a=-2, b=5</p>
+                    <p><strong>z₃ = <span class="real-part">7</span> <span class="imag-part">- 2i</span></strong> → a=7, b=-2</p>
+                    <p><strong>z₄ = <span class="real-part">-1</span> <span class="imag-part">- 3i</span></strong> → a=-1, b=-3</p>
+                    <p><strong>z₅ = <span class="real-part">4</span></strong> → a=4, b=0 (pure real)</p>
+                    <p><strong>z₆ = <span class="imag-part">6i</span></strong> → a=0, b=6 (pure imaginary)</p>
+                </div>
+                
+                <div class="info-box">
+                    <h4>🎨 Visualization: From 1D to 2D</h4>
+                    <p>
+                        <strong>Real numbers</strong> live on a <strong>1D line</strong> (the regular number line).<br>
+                        <strong>Complex numbers</strong> live on a <strong>2D plane</strong> (like coordinates)!
+                    </p>
+                    <p style="margin-top: var(--space-sm);">
+                        Imagine: <br>
+                        • <span class="real-part">Real Axis</span> = East-West (horizontal)<br>
+                        • <span class="imag-part">Imaginary Axis</span> = North-South (vertical)
+                    </p>
+                </div>
+                
+                <div class="input-group">
+                    <label>✍️ Practice: Identify Real and Imaginary Parts</label>
+                    <p>For z = -5 + 7i:</p>
+                    <div class="input-row gap-md">
+                        <div>
+                            <label>Real part (a):</label>
+                            <input type="number" id="practice-real" class="input-inline" placeholder="a">
+                        </div>
+                        <div>
+                            <label>Imaginary part (b):</label>
+                            <input type="number" id="practice-imag" class="input-inline" placeholder="b">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-1" onclick="checkParts()">Check</button>
+                </div>
+                <div class="feedback" id="feedback-parts"></div>
+                
+            </section>
+            
+            <section class="card hidden" id="section-argand">
+                <h2>3. Argand Diagram - Plotting Complex Numbers</h2>
+                
+                <div class="info-box">
+                    <h4>📍 What is an Argand Diagram?</h4>
+                    <p>
+                        An <strong>Argand Diagram</strong> (also called the <strong>Complex Plane</strong>) is 
+                        a 2D coordinate system to visualize complex numbers. Named after Jean-Robert Argand (1806).
+                    </p>
+                    <p>
+                        • Horizontal axis = <span class="real-part">Real Axis</span><br>
+                        • Vertical axis = <span class="imag-part">Imaginary Axis</span><br>
+                        • Every point = Complex number z = a + bi
+                    </p>
+                </div>
+                
+                
+
+[Image of Argand Diagram showing real axis and imaginary axis]
+
+
+                <div class="canvas-container">
+                    <h3 class="text-center">🎨 Interactive Argand Diagram</h3>
+                    <p class="text-center" style="color: var(--text-secondary); margin-bottom: var(--space-md);">
+                        Click on the canvas to plot a complex number! 🖱️
+                    </p>
+                    <canvas id="argandCanvas" width="600" height="600"></canvas>
+                    
+                    <div class="canvas-controls">
+                        <button class="btn btn-secondary" onclick="clearCanvas()">🗑️ Clear</button>
+                        <button class="btn btn-secondary" onclick="plotExample()">📍 Plot Example (3+4i)</button>
+                        <button class="btn btn-secondary" onclick="toggleGrid()">⊞ Toggle Grid</button>
+                    </div>
+                    
+                    <div id="pointInfo" class="info-box mt-2 hidden">
+                        <h4>📊 Current Point Information:</h4>
+                        <p><strong>Complex Number:</strong> <span id="displayZ">-</span></p>
+                        <p><strong>Coordinates:</strong> (<span id="displayA">-</span>, <span id="displayB">-</span>)</p>
+                    </div>
+                </div>
+                
+                <div class="example-box mt-2">
+                    <h4>🎯 Exercise: Plot these numbers manually</h4>
+                    <ol>
+                        <li>z₁ = 2 + 3i</li>
+                        <li>z₂ = -1 + 2i</li>
+                        <li>z₃ = 3 - 2i</li>
+                        <li>z₄ = -2 - 3i</li>
+                    </ol>
+                    <p style="margin-top: var(--space-sm);">
+                        <small>💡 Tip: Real part = horizontal distance, Imaginary part = vertical distance</small>
+                    </p>
+                </div>
+                
+            </section>
+            
+            <section class="card hidden" id="section-forms">
+                <h2>4. Three Forms of Representation</h2>
+                
+                <div class="info-box">
+                    <h4>🌟 Why So Many Forms?</h4>
+                    <p>
+                        Just like we can describe a house's location in different ways:
+                    </p>
+                    <ul style="margin-left: var(--space-lg); margin-top: var(--space-sm);">
+                        <li>"5km East, 12km North" ← <strong>Rectangular</strong></li>
+                        <li>"13km at 67° from North" ← <strong>Polar</strong></li>
+                    </ul>
+                    <p style="margin-top: var(--space-sm);">
+                        Complex numbers also have multiple forms for different purposes!
+                    </p>
+                </div>
+                
+                <div class="split-layout">
+                    <div>
+                        <div class="formula-box">
+                            <h4>📝 Form 1: RECTANGULAR (Cartesian)</h4>
+                            <div class="formula">z = <span class="real-part">a</span> + <span class="imag-part">b</span>i</div>
+                            <div class="formula-explanation">
+                                <p><strong>Components:</strong></p>
+                                <p><span class="real-part">a</span> = Real part</p>
+                                <p><span class="imag-part">b</span> = Imaginary coefficient</p>
+                                <hr style="margin: var(--space-sm) 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
+                                <p><strong>Best for:</strong> Addition & Subtraction</p>
+                                <p><strong>Example:</strong> z = 3 + 4i</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="formula-box">
+                            <h4>📍 Form 2: POLAR</h4>
+                            <div class="formula">z = <span class="modulus">r</span>∠<span class="argument">θ</span></div>
+                            <div class="formula-explanation">
+                                <p><strong>Components:</strong></p>
+                                <p><span class="modulus">r</span> = Modulus (distance from origin)</p>
+                                <p><span class="argument">θ</span> = Argument (angle from positive real axis)</p>
+                                <hr style="margin: var(--space-sm) 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
+                                <p><strong>Best for:</strong> Multiplication & Division</p>
+                                <p><strong>Example:</strong> z = 5∠<span class="argument">53.13°</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                
+
+                <div class="formula-box mt-2">
+                    <h4>📐 Form 3: TRIGONOMETRIC</h4>
+                    <div class="formula">z = <span class="modulus">r</span>(cos <span class="argument">θ</span> + i sin <span class="argument">θ</span>)</div>
+                    <div class="formula-explanation">
+                        <p><strong>Components:</strong></p>
+                        <p><span class="modulus">r</span> = Modulus</p>
+                        <p><span class="argument">θ</span> = Argument</p>
+                        <hr style="margin: var(--space-sm) 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
+                        <p><strong>Best for:</strong> Theory, Powers (De Moivre's Theorem)</p>
+                        <p><strong>Example:</strong> z = 5(cos <span class="argument">53.13°</span> + i sin <span class="argument">53.13°</span>)</p>
+                    </div>
+                </div>
+                
+                <div class="warning-box mt-2">
+                    <h4>⚠️ Important: All Forms Describe THE SAME NUMBER!</h4>
+                    <p>
+                        z = <span class="real-part">3</span> + <span class="imag-part">4</span>i = 
+                        <span class="modulus">5</span>∠<span class="argument">53.13°</span> = 
+                        <span class="modulus">5</span>(cos <span class="argument">53.13°</span> + i sin <span class="argument">53.13°</span>)
+                    </p>
+                    <p style="margin-top: var(--space-sm);">
+                        Just <strong>different representations</strong> of the same value!
+                    </p>
+                </div>
+                
+                <div class="color-legend mt-2">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--real-color);"></div>
+                        <span><strong>a (Real)</strong> - Horizontal component</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--imag-color);"></div>
+                        <span><strong>b (Imaginary)</strong> - Vertical component</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--modulus-color);"></div>
+                        <span><strong>r (Modulus)</strong> - Distance from origin</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--argument-color);"></div>
+                        <span><strong>θ (Argument)</strong> - Angle from positive real axis</span>
+                    </div>
+                </div>
+                
+            </section>
+            
+            <section class="card hidden" id="section-modulus">
+                <h2>5. Modulus & Argument</h2>
+                
+                <div class="split-layout">
+                    <div>
+                        <div class="formula-box">
+                            <h4><span class="modulus">📏 MODULUS |z|</span></h4>
+                            <div class="formula">|z| = √(<span class="real-part">a</span>² + <span class="imag-part">b</span>²)</div>
+                            <div class="formula-explanation">
+                                <p><strong>What is it?</strong></p>
+                                <p>Modulus = <strong>distance</strong> from the origin (0,0) to the point (a,b)</p>
+                                <hr style="margin: var(--space-sm) 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
+                                <p><strong>Formula:</strong> Pythagoras' Theorem!</p>
+                                <p>r = √(a² + b²)</p>
+                                <hr style="margin: var(--space-sm) 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
+                                <p><strong>Example:</strong></p>
+                                <p>z = 3 + 4i</p>
+                                <p>|z| = √(3² + 4²) = √(9+16) = √25 = <strong>5</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="formula-box">
+                            <h4><span class="argument">📐 ARGUMENT arg(z)</span></h4>
+                            <div class="formula">θ = tan⁻¹(<span class="imag-part">b</span>/<span class="real-part">a</span>)</div>
+                            <div class="formula-explanation">
+                                <p><strong>What is it?</strong></p>
+                                <p>Argument = <strong>angle</strong> from the positive real axis to the vector z</p>
+                                <hr style="margin: var(--space-sm) 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
+                                <p><strong>Formula:</strong> Inverse tangent!</p>
+                                <p>θ = tan⁻¹(b/a)</p>
+                                <hr style="margin: var(--space-sm) 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
+                                <p><strong>Example:</strong></p>
+                                <p>z = 3 + 4i</p>
+                                <p>θ = tan⁻¹(4/3) = <span class="argument"><strong>53.13°</strong></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                
+                <div class="warning-box mt-2">
+                    <h4>⚠️ IMPORTANT: Check the Quadrant for the Argument!</h4>
+                    <p><strong>The calculator only gives a reference angle. You must adjust based on the quadrant:</strong></p>
+                    <ul style="margin-left: var(--space-lg); margin-top: var(--space-sm);">
+                        <li><strong>Quadrant I</strong> (a>0, b>0): θ = tan⁻¹(b/a) ✓</li>
+                        <li><strong>Quadrant II</strong> (a<0, b>0): θ = 180° - tan⁻¹(|b/a|)</li>
+                        <li><strong>Quadrant III</strong> (a<0, b<0): θ = -180° + tan⁻¹(|b/a|)</li>
+                        <li><strong>Quadrant IV</strong> (a>0, b<0): θ = -tan⁻¹(|b/a|)</li>
+                    </ul>
+                </div>
+                
+                <div class="example-box mt-2">
+                    <h4>🎯 Step-by-Step Example: Find Modulus & Argument</h4>
+                    <p><strong>Given: z = 3 + 4i</strong></p>
+                    
+                    <div style="background: white; padding: var(--space-md); border-radius: var(--radius-sm); margin-top: var(--space-sm);">
+                        <p><strong>Step 1: Identify a and b</strong></p>
+                        <p>a = <span class="real-part">3</span>, b = <span class="imag-part">4</span></p>
+                        
+                        <p style="margin-top: var(--space-md);"><strong>Step 2: Calculate Modulus</strong></p>
+                        <p>|z| = √(a² + b²)</p>
+                        <p>|z| = √(3² + 4²)</p>
+                        <p>|z| = √(9 + 16)</p>
+                        <p>|z| = √25</p>
+                        <p>|z| = <span class="modulus">5</span> ✓</p>
+                        
+                        <p style="margin-top: var(--space-md);"><strong>Step 3: Calculate Argument</strong></p>
+                        <p>θ = tan⁻¹(b/a)</p>
+                        <p>θ = tan⁻¹(4/3)</p>
+                        <p>θ = tan⁻¹(1.333...)</p>
+                        <p>θ ≈ <span class="argument">53.13°</span> ✓</p>
+                        <p><small>(Both a and b are positive, so Quadrant I - no adjustment needed)</small></p>
+                    </div>
+                </div>
+                
+                <div class="input-group mt-2">
+                    <label>✍️ Your Turn: Calculate Modulus & Argument</label>
+                    <p><strong>z = -6 + 8i</strong></p>
+                    <div class="input-row gap-md">
+                        <div>
+                            <label>Modulus |z|:</label>
+                            <input type="number" id="calc-modulus" step="0.01" class="input-inline" placeholder="r">
+                        </div>
+                        <div>
+                            <label>Argument θ (degrees):</label>
+                            <input type="number" id="calc-argument" step="0.01" class="input-inline" placeholder="θ">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-1" onclick="checkModulusArgument()">Check</button>
+                    <button class="btn btn-secondary mt-1" onclick="showHintModulus()">💡 Hint</button>
+                </div>
+                <div class="feedback" id="feedback-modulus"></div>
+                
+            </section>
+            
+            <section class="card hidden" id="section-converter">
+                <h2>6. Universal Form Converter</h2>
+                
+                <div class="info-box">
+                    <h4>🛠️ Interactive Converter Tool</h4>
+                    <p>
+                        Enter a complex number in ANY form, and this tool will automatically convert it
+                        to all other forms! This shows that all forms describe the same number.
+                    </p>
+                </div>
+                
+                <div class="converter-tool">
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('rect-input')">📝 From Rectangular</button>
+                        <button class="tab" onclick="switchTab('polar-input')">📍 From Polar</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="rect-input">
+                        <h4>Input: Rectangular Form (a + bi)</h4>
+                        <div class="input-row gap-md mt-2">
+                            <div>
+                                <label>Real part (a):</label>
+                                <input type="number" id="input-a" step="0.01" value="3" oninput="convertFromRect()">
+                            </div>
+                            <div>
+                                <label>Imaginary part (b):</label>
+                                <input type="number" id="input-b" step="0.01" value="4" oninput="convertFromRect()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="polar-input">
+                        <h4>Input: Polar Form (r∠θ)</h4>
+                        <div class="input-row gap-md mt-2">
+                            <div>
+                                <label>Modulus (r):</label>
+                                <input type="number" id="input-r" step="0.01" value="5" oninput="convertFromPolar()">
+                            </div>
+                            <div>
+                                <label>Argument θ (degrees):</label>
+                                <input type="number" id="input-theta" step="0.01" value="53.13" oninput="convertFromPolar()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr style="margin: var(--space-lg) 0; border: none; border-top: 2px solid #e2e8f0;">
+                    
+                    <h4>📊 All Forms:</h4>
+                    
+                    <div class="form-display">
+                        <span class="form-label">Rectangular Form:</span>
+                        <div style="font-size: 1.3rem; margin-top: var(--space-xs);">
+                            z = <span class="real-part" id="display-rect-a">3.00</span> + 
+                            <span class="imag-part" id="display-rect-b">4.00</span>i
+                        </div>
+                    </div>
+                    
+                    <div class="form-display">
+                        <span class="form-label">Polar Form:</span>
+                        <div style="font-size: 1.3rem; margin-top: var(--space-xs);">
+                            z = <span class="modulus" id="display-polar-r">5.00</span>∠<span class="argument" id="display-polar-theta">53.13</span>°
+                        </div>
+                    </div>
+                    
+                    <div class="form-display">
+                        <span class="form-label">Trigonometric Form:</span>
+                        <div style="font-size: 1.3rem; margin-top: var(--space-xs);">
+                            z = <span class="modulus" id="display-trig-r">5.00</span>(cos <span class="argument"><span id="display-trig-theta">53.13</span></span>° + i sin <span class="argument"><span id="display-trig-theta2">53.13</span></span>°)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="success-box mt-2">
+                    <h4>✅ Key Takeaway:</h4>
+                    <p>
+                        Did you notice? When you change ANY input, all forms update automatically! 
+                        This proves that all three forms are just <strong>different ways to express 
+                        the same complex number</strong>. Choose the form that is most convenient for your situation!
+                    </p>
+                </div>
+                
+            </section>
+            
+            <section class="card hidden" id="section-conjugate">
+                <h2>7. Conjugate - The Mirror Image</h2>
+                
+                <div class="formula-box">
+                    <h4>Definition of Conjugate</h4>
+                    <div class="formula">
+                        If z = <span class="real-part">a</span> + <span class="imag-part">b</span>i, then z* = <span class="real-part">a</span> - <span class="imag-part">b</span>i
+                    </div>
+                    <div class="formula-explanation">
+                        <p>The conjugate (symbolized z* or z̄) is obtained by <strong>changing the sign of the imaginary part</strong>.</p>
+                        <p>Geometric Interpretation: <strong>A reflection across the real axis</strong></p>
+                    </div>
+                </div>
+
+                
+                
+                <div class="example-box">
+                    <h4>📚 Examples:</h4>
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Original z</th>
+                                <th>Conjugate z*</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>3 + 4i</td>
+                                <td>3 - 4i</td>
+                            </tr>
+                            <tr>
+                                <td>-2 + 5i</td>
+                                <td>-2 - 5i</td>
+                            </tr>
+                            <tr>
+                                <td>7 - 3i</td>
+                                <td>7 + 3i</td>
+                            </tr>
+                            <tr>
+                                <td>-1 - 6i</td>
+                                <td>-1 + 6i</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="info-box mt-2">
+                    <h4>✨ Important Properties of Conjugates:</h4>
+                    <ol style="margin-left: var(--space-lg); margin-top: var(--space-sm);">
+                        <li><strong>z + z* = 2a</strong> (real number - imaginary parts cancel!)</li>
+                        <li><strong>z - z* = 2bi</strong> (pure imaginary - real parts cancel!)</li>
+                        <li><strong>z × z* = a² + b² = |z|²</strong> (always a positive real number!)</li>
+                        <li><strong>(z*)* = z</strong> (conjugate of the conjugate = original)</li>
+                        <li><strong>|z| = |z*|</strong> (same distance from origin)</li>
+                    </ol>
+                </div>
+                
+                <div class="warning-box mt-2">
+                    <h4>🎯 Why are Conjugates Useful?</h4>
+                    <p><strong>1. Rationalization (Division)</strong></p>
+                    <p style="margin-left: var(--space-md);">
+                        To divide complex numbers, multiply by the conjugate to eliminate i from the denominator!
+                    </p>
+                    
+                    <p style="margin-top: var(--space-md);"><strong>2. Finding Modulus</strong></p>
+                    <p style="margin-left: var(--space-md);">
+                        |z| = √(z × z*) - easier for certain calculations
+                    </p>
+                    
+                    <p style="margin-top: var(--space-md);"><strong>3. Real & Imaginary Extraction</strong></p>
+                    <p style="margin-left: var(--space-md);">
+                        Real Part: a = (z + z*)/2<br>
+                        Imaginary Part: b = (z - z*)/(2i)
+                    </p>
+                </div>
+                
+                <div class="input-group mt-2">
+                    <label>✍️ Practice: Find the Conjugate</label>
+                    <p><strong>z = 5 - 7i</strong></p>
+                    <p>What is z* ?</p>
+                    <div class="input-row gap-md">
+                        <div>
+                            <label>Real part:</label>
+                            <input type="number" id="conj-a" class="input-inline" placeholder="a">
+                        </div>
+                        <div>
+                            <label>Imaginary part (b):</label>
+                            <input type="number" id="conj-b" class="input-inline" placeholder="b">
+                        </div>
+                    </div>
+                    <p style="margin-top: var(--space-sm);"><small>Note: Input the imaginary coefficient only (the number before i)</small></p>
+                    <button class="btn btn-primary mt-1" onclick="checkConjugate()">Check</button>
+                </div>
+                <div class="feedback" id="feedback-conjugate"></div>
+                
+            </section>
+            
+            <section class="card hidden" id="section-practice">
+                <h2>🏆 Final Assessment: Practice Challenge</h2>
+                
+                <div class="success-box">
+                    <h4>🎉 Congratulations! You're almost finished!</h4>
+                    <p>
+                        Now it's time to test everything you've learned. Complete the practice questions below 
+                        to solidify your understanding.
+                    </p>
+                </div>
+                
+                <div class="input-group">
+                    <h3>Question 1: Express in All Forms</h3>
+                    <p><strong>Given: z = -3 + 4i</strong></p>
+                    
+                    <label>Modulus |z|:</label>
+                    <input type="number" id="q1-modulus" step="0.01" placeholder="Enter modulus">
+                    
+                    <label style="margin-top: var(--space-sm);">Argument θ (degrees):</label>
+                    <input type="number" id="q1-arg" step="0.01" placeholder="Enter argument">
+                    
+                    <label style="margin-top: var(--space-sm);">Conjugate z* (format: a+bi or a-bi):</label>
+                    <input type="text" id="q1-conj" placeholder="e.g., -3-4i">
+                    
+                    <button class="btn btn-primary mt-1" onclick="checkQ1()">Check Question 1</button>
+                </div>
+                <div class="feedback" id="feedback-q1"></div>
+                
+                <div class="input-group mt-2">
+                    <h3>Question 2: Convert to Rectangular</h3>
+                    <p><strong>Given: z = 10∠<span class="argument">60°</span></strong></p>
+                    <p>Express in rectangular form z = a + bi</p>
+                    
+                    <div class="input-row gap-md">
+                        <div>
+                            <label>Real part (a):</label>
+                            <input type="number" id="q2-a" step="0.01" placeholder="a">
+                        </div>
+                        <div>
+                            <label>Imaginary part (b):</label>
+                            <input type="number" id="q2-b" step="0.01" placeholder="b">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary mt-1" onclick="checkQ2()">Check Question 2</button>
+                    <button class="btn btn-secondary mt-1" onclick="showHintQ2()">💡 Hint</button>
+                </div>
+                <div class="feedback" id="feedback-q2"></div>
+                
+                <div class="input-group mt-2">
+                    <h3>Question 3: Properties</h3>
+                    <p><strong>Given: z = 2 + 3i</strong></p>
+                    <p>Calculate z × z* (should be a real number)</p>
+                    
+                    <input type="number" id="q3-product" step="0.01" placeholder="Enter result">
+                    
+                    <button class="btn btn-primary mt-1" onclick="checkQ3()">Check Question 3</button>
+                </div>
+                <div class="feedback" id="feedback-q3"></div>
+                
+                <div id="completion-message" class="hidden">
+                    <div class="success-box mt-2 celebrate">
+                        <h2 class="text-center">🎉🎊 CONGRATULATIONS! 🎊🎉</h2>
+                        <h3 class="text-center">You have completed this module!</h3>
+                        <p class="text-center" style="font-size: 1.2rem; margin-top: var(--space-md);">
+                            You have now mastered the basics of Complex Numbers! 🏆
+                        </p>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+        
+        <footer class="content-footer">
+            <button class="btn btn-secondary" id="btnPrev" onclick="navigatePrev()">← Previous</button>
+            <span id="footer-section-name" style="font-weight: 600; color: var(--text-muted);"></span>
+            <button class="btn btn-primary" id="btnNext" onclick="navigateNext()">Next →</button>
+        </footer>
+    </div>
+    
+    <script>
+        // ═══════════════════════════════════════════════════
+        // GLOBAL STATE & CONFIGURATION
+        // ═══════════════════════════════════════════════════
+        
+        // Define all sections with their IDs and user-friendly titles
+        const SECTIONS = [
+            { id: 'section-header', title: 'Welcome' },
+            { id: 'section-intro', title: '1. Introduction' },
+            { id: 'section-complex', title: '2. Complex Numbers' },
+            { id: 'section-argand', title: '3. Argand Diagram' },
+            { id: 'section-forms', title: '4. Three Forms' },
+            { id: 'section-modulus', title: '5. Modulus & Argument' },
+            { id: 'section-converter', title: '6. Converter Tool' },
+            { id: 'section-conjugate', title: '7. Conjugate' },
+            { id: 'section-practice', title: '8. Final Assessment' }
+        ];
+        
+        const appState = {
+            currentSectionIndex: 0,
+            completedSections: new Set(), // Tracks visited sections
+            gridVisible: true
+        };
+        
+        let canvasInitialized = false;
+        let converterInitialized = false;
+
+        // ═══════════════════════════════════════════════════
+        // NAVIGATION SYSTEM
+        // ═══════════════════════════════════════════════════
+        
+        function initNavigation() {
+            const menu = document.getElementById('navigationMenu');
+            menu.innerHTML = ''; // Clear existing
+            
+            SECTIONS.forEach((section, index) => {
+                // Skip the header section in the side menu
+                if (index === 0) return;
+                
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = `#${section.id}`;
+                a.textContent = section.title;
+                a.dataset.index = index;
+                
+                a.onclick = (e) => {
+                    e.preventDefault();
+                    goToSection(index);
+                };
+                
+                li.appendChild(a);
+                menu.appendChild(li);
+            });
+        }
+        
+        function goToSection(index) {
+            // Validate index
+            if (index < 0 || index >= SECTIONS.length) {
+                console.error('Invalid section index:', index);
+                return;
+            }
+            
+            appState.currentSectionIndex = index;
+            const section = SECTIONS[index];
+            
+            // Hide all sections
+            document.querySelectorAll('.main-content section, .main-content header').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            
+            // Show the target section
+            const targetSection = document.getElementById(section.id);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                document.querySelector('.main-content').scrollTop = 0;
+            }
+            
+            // Mark as completed (visited)
+            appState.completedSections.add(section.id);
+            
+            // Smartly initialize components only when needed
+            if (section.id === 'section-argand' && !canvasInitialized) {
+                initCanvas();
+                canvasInitialized = true;
+            }
+            if (section.id === 'section-converter' && !converterInitialized) {
+                convertFromRect(); // This also serves as the init
+                converterInitialized = true;
+            }
+            
+            // Update all UI elements
+            updateNavUI();
+        }
+        
+        function updateNavUI() {
+            const index = appState.currentSectionIndex;
+            const section = SECTIONS[index];
+            
+            // Update Sidebar
+            document.querySelectorAll('#navigationMenu a').forEach(a => {
+                const aIndex = parseInt(a.dataset.index);
+                const aSectionId = SECTIONS[aIndex].id;
+                
+                a.classList.remove('active');
+                a.classList.remove('completed');
+                
+                if (appState.completedSections.has(aSectionId)) {
+                    a.classList.add('completed');
+                }
+                if (aIndex === index) {
+                    a.classList.add('active');
+                }
+            });
+            
+            // Update Footer Buttons
+            document.getElementById('btnPrev').disabled = (index === 0);
+            document.getElementById('btnNext').disabled = (index === SECTIONS.length - 1);
+            
+            // Update Footer Text
+            const footerText = document.getElementById('footer-section-name');
+            footerText.textContent = section.title;
+        }
+        
+        function navigatePrev() {
+            if (appState.currentSectionIndex > 0) {
+                goToSection(appState.currentSectionIndex - 1);
+            }
+        }
+        
+        function navigateNext() {
+            if (appState.currentSectionIndex < SECTIONS.length - 1) {
+                goToSection(appState.currentSectionIndex + 1);
+            }
+        }
+        
+        // ═══════════════════════════════════════════════════
+        // FEEDBACK SYSTEM
+        // ═══════════════════════════════════════════════════
+        
+        function showFeedback(type, message, feedbackId = 'feedback') {
+            const feedback = document.getElementById(feedbackId);
+            if (!feedback) return;
+            
+            feedback.className = `feedback ${type} show`;
+            feedback.innerHTML = message;
+            feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // ═══════════════════════════════════════════════════
+        // VALIDATION FUNCTIONS (Cleaned)
+        // ═══════════════════════════════════════════════════
+        
+        function checkISquared() {
+            const input = document.getElementById('check-i-squared').value.trim();
+            const correct = input === '-1' || input === '−1';
+            
+            if (correct) {
+                showFeedback('success', 
+                    `✅ <strong>Correct!</strong> i² = -1 is the fundamental definition.`,
+                    'feedback-i-squared');
+                document.getElementById('check-i-squared').classList.add('correct');
+            } else {
+                showFeedback('error',
+                    `❌ Try again! Hint: i = √-1, so i² = (√-1)² = ?`,
+                    'feedback-i-squared');
+                document.getElementById('check-i-squared').classList.add('incorrect');
+                setTimeout(() => {
+                    document.getElementById('check-i-squared').classList.remove('incorrect');
+                }, 500);
+            }
+        }
+        
+        function checkParts() {
+            const realInput = parseFloat(document.getElementById('practice-real').value);
+            const imagInput = parseFloat(document.getElementById('practice-imag').value);
+            
+            if (realInput === -5 && imagInput === 7) {
+                showFeedback('success',
+                    `✅ <strong>Excellent!</strong> The real part = -5, and the imaginary part = 7.`,
+                    'feedback-parts');
+            } else {
+                showFeedback('error',
+                    `❌ Not quite. For z = -5 + 7i, what is a and what is b?`,
+                    'feedback-parts');
+            }
+        }
+        
+        function checkModulusArgument() {
+            const modInput = parseFloat(document.getElementById('calc-modulus').value);
+            const argInput = parseFloat(document.getElementById('calc-argument').value);
+            
+            const correctMod = 10;
+            const correctArg = 126.87;
+            
+            const modCorrect = Math.abs(modInput - correctMod) < 0.1;
+            const argCorrect = Math.abs(argInput - correctArg) < 1;
+            
+            if (modCorrect && argCorrect) {
+                showFeedback('success',
+                    `✅ <strong>Excellent!</strong> Modulus = 10, Argument ≈ 126.87°.`,
+                    'feedback-modulus');
+            } else if (modCorrect) {
+                showFeedback('hint',
+                    `💡 Your Modulus is correct! But the argument needs to be adjusted for Quadrant II. Try again!`,
+                    'feedback-modulus');
+            } else if (argCorrect) {
+                showFeedback('hint',
+                    `💡 Your Argument is correct! But check your modulus calculation. r = √(a² + b²)`,
+                    'feedback-modulus');
+            } else {
+                showFeedback('error',
+                    `❌ Not quite. Try: r = √((−6)² + 8²) and θ = 180° - tan⁻¹(8/6) for Quadrant II`,
+                    'feedback-modulus');
+            }
+        }
+        
+        function showHintModulus() {
+            showFeedback('hint',
+                `💡 <strong>Hint:</strong><br>
+                1. Modulus: r = √(a² + b²) = √(36 + 64) = √100 = ?<br>
+                2. Argument: The point is in Quadrant II (a<0, b>0)<br>
+                   Reference angle = tan⁻¹(8/6) ≈ 53.13°<br>
+                   Actual angle = 180° - 53.13° = ?`,
+                'feedback-modulus');
+        }
+        
+        function checkConjugate() {
+            const a = parseFloat(document.getElementById('conj-a').value);
+            const b = parseFloat(document.getElementById('conj-b').value);
+            
+            if (a === 5 && b === 7) {
+                showFeedback('success',
+                    `✅ <strong>Great!</strong> The conjugate of 5 − 7i is 5 + 7i.`,
+                    'feedback-conjugate');
+            } else {
+                showFeedback('error',
+                    `❌ The conjugate is obtained by flipping the sign of the imaginary part. If z = 5 − 7i, then z* = ?`,
+                    'feedback-conjugate');
+            }
+        }
+        
+        // Practice Questions
+        function checkQ1() {
+            const mod = parseFloat(document.getElementById('q1-modulus').value);
+            const arg = parseFloat(document.getElementById('q1-arg').value);
+            const conj = document.getElementById('q1-conj').value.trim().replace(/\s/g, '');
+            
+            const modCorrect = Math.abs(mod - 5) < 0.1;
+            const argCorrect = Math.abs(arg - 126.87) < 1;
+            const conjCorrect = conj === '-3-4i' || conj === '-3+-4i';
+            
+            if (modCorrect && argCorrect && conjCorrect) {
+                showFeedback('success',
+                    `✅ <strong>Excellent!</strong> All answers are correct!`,
+                    'feedback-q1');
+            } else {
+                let msg = '❌ Something is incorrect:<br>';
+                if (!modCorrect) msg += '• Modulus: r = √(9+16) = 5<br>';
+                if (!argCorrect) msg += '• Argument: θ = 180° - tan⁻¹(4/3) ≈ 126.87° (Quadrant II)<br>';
+                if (!conjCorrect) msg += '• Conjugate: Flip the imaginary sign: -3-4i<br>';
+                showFeedback('error', msg, 'feedback-q1');
+            }
+        }
+        
+        function checkQ2() {
+            const a = parseFloat(document.getElementById('q2-a').value);
+            const b = parseFloat(document.getElementById('q2-b').value);
+            
+            const aCorrect = Math.abs(a - 5) < 0.1;
+            const bCorrect = Math.abs(b - 8.66) < 0.1;
+            
+            if (aCorrect && bCorrect) {
+                showFeedback('success',
+                    `✅ <strong>Great!</strong> z ≈ 5 + 8.66i.`,
+                    'feedback-q2');
+                setTimeout(checkCompletion, 500);
+            } else {
+                showFeedback('error',
+                    `❌ Conversion formula: a = r cos θ, b = r sin θ. Try again!`,
+                    'feedback-q2');
+            }
+        }
+        
+        function showHintQ2() {
+            showFeedback('hint',
+                `💡 <strong>Hint:</strong><br>
+                Polar to Rectangular Conversion:<br>
+                a = r cos θ = 10 × cos 60° = 10 × 0.5 = ?<br>
+                b = r sin θ = 10 × sin 60° = 10 × 0.866 = ?`,
+                'feedback-q2');
+        }
+        
+        function checkQ3() {
+            const product = parseFloat(document.getElementById('q3-product').value);
+            
+            if (Math.abs(product - 13) < 0.1) {
+                showFeedback('success',
+                    `✅ <strong>Perfect!</strong> z × z* = 13 = |z|².`,
+                    'feedback-q3');
+                setTimeout(checkCompletion, 500);
+            } else {
+                showFeedback('error',
+                    `❌ Remember: z × z* = a² + b². For z = 2 + 3i, calculate 2² + 3²`,
+                    'feedback-q3');
+            }
+        }
+        
+        function checkCompletion() {
+            const q1Complete = document.getElementById('q1-modulus').value && document.getElementById('q1-arg').value && document.getElementById('q1-conj').value;
+            const q2Complete = document.getElementById('q2-a').value && document.getElementById('q2-b').value;
+            const q3Complete = document.getElementById('q3-product').value;
+            
+            if (q1Complete && q2Complete && q3Complete) {
+                document.getElementById('completion-message').classList.remove('hidden');
+            }
+        }
+        
+        // ═══════════════════════════════════════════════════
+        // ARGAND DIAGRAM CANVAS
+        // ═══════════════════════════════════════════════════
+        
+        let canvas, ctx;
+        let scale = 50;
+        let originX, originY;
+        let currentPoint = null;
+        
+        function initCanvas() {
+            canvas = document.getElementById('argandCanvas');
+            if (!canvas) { console.error("Canvas element not found!"); return; }
+            
+            ctx = canvas.getContext('2d');
+            if (!ctx) { console.error("Failed to get canvas context!"); return; }
+            
+            originX = canvas.width / 2;
+            originY = canvas.height / 2;
+            
+            drawArgandDiagram();
+            canvas.addEventListener('click', handleCanvasClick);
+        }
+        
+        function drawArgandDiagram() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            if (appState.gridVisible) {
+                ctx.strokeStyle = '#e5e7eb';
+                ctx.lineWidth = 1;
+                for (let x = 0; x <= canvas.width; x += scale) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+                for (let y = 0; y <= canvas.height; y += scale) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+            }
+            
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(canvas.width, originY); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, canvas.height); ctx.stroke();
+            
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Real', canvas.width - 40, originY - 10);
+            ctx.fillText('Imaginary', originX + 10, 20);
+            ctx.fillText('0', originX + 5, originY - 5);
+            
+            ctx.font = '12px Arial';
+            for (let i = -5; i <= 5; i++) {
+                if (i === 0) continue;
+                const x = originX + i * scale;
+                ctx.fillText(i.toString(), x - 5, originY + 20);
+                const y = originY - i * scale;
+                ctx.fillText(i.toString(), originX + 10, y + 5);
+            }
+            
+            if (currentPoint) {
+                drawComplexNumber(currentPoint.a, currentPoint.b);
+            }
+        }
+        
+        function handleCanvasClick(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            const a = Math.round((x - originX) / scale * 10) / 10;
+            const b = Math.round((originY - y) / scale * 10) / 10;
+            
+            currentPoint = { a, b };
+            drawArgandDiagram();
+            
+            document.getElementById('pointInfo').classList.remove('hidden');
+            document.getElementById('displayZ').innerHTML = formatComplexNumber(a, b);
+            document.getElementById('displayA').textContent = a;
+            document.getElementById('displayB').textContent = b;
+        }
+        
+        function drawComplexNumber(a, b) {
+            const x = originX + a * scale;
+            const y = originY - b * scale;
+            
+            ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--argument-color');
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(originX, originY); ctx.lineTo(x, y); ctx.stroke();
+            
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--imag-color');
+            ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+            
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText(formatComplexNumber(a, b), x + 15, y - 10);
+        }
+        
+        // --- UPDATED Function ---
+        function formatComplexNumber(a, b) {
+            const i_char = 'i';
+            if (b === 0) return `${a}`;
+            if (a === 0) return `${b}${i_char}`;
+            const sign = b > 0 ? '+' : '−'; // Use Unicode minus
+            return `${a} ${sign} ${Math.abs(b)}${i_char}`;
+        }
+        
+        function clearCanvas() {
+            currentPoint = null;
+            drawArgandDiagram();
+            document.getElementById('pointInfo').classList.add('hidden');
+        }
+        
+        function plotExample() {
+            currentPoint = { a: 3, b: 4 };
+            drawArgandDiagram();
+            document.getElementById('pointInfo').classList.remove('hidden');
+            document.getElementById('displayZ').innerHTML = formatComplexNumber(3, 4);
+            document.getElementById('displayA').textContent = '3';
+            document.getElementById('displayB').textContent = '4';
+        }
+        
+        function toggleGrid() {
+            appState.gridVisible = !appState.gridVisible;
+            drawArgandDiagram();
+        }
+        
+        // ═══════════════════════════════════════════════════
+        // CONVERTER TOOL
+        // ═══════════════════════════════════════════════════
+        
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+        
+        function convertFromRect() {
+            const a = parseFloat(document.getElementById('input-a').value) || 0;
+            const b = parseFloat(document.getElementById('input-b').value) || 0;
+            const r = Math.sqrt(a * a + b * b);
+            let theta = Math.atan2(b, a) * (180 / Math.PI);
+            
+            document.getElementById('display-rect-a').textContent = a.toFixed(2);
+            document.getElementById('display-rect-b').textContent = b.toFixed(2);
+            document.getElementById('display-polar-r').textContent = r.toFixed(2);
+            document.getElementById('display-polar-theta').textContent = theta.toFixed(2);
+            document.getElementById('display-trig-r').textContent = r.toFixed(2);
+            document.getElementById('display-trig-theta').textContent = theta.toFixed(2);
+            document.getElementById('display-trig-theta2').textContent = theta.toFixed(2);
+            
+            // Sync other tab
+            document.getElementById('input-r').value = r.toFixed(2);
+            document.getElementById('input-theta').value = theta.toFixed(2);
+        }
+        
+        function convertFromPolar() {
+            const r = parseFloat(document.getElementById('input-r').value) || 0;
+            const theta = parseFloat(document.getElementById('input-theta').value) || 0;
+            const thetaRad = theta * (Math.PI / 180);
+            const a = r * Math.cos(thetaRad);
+            const b = r * Math.sin(thetaRad);
+            
+            document.getElementById('display-rect-a').textContent = a.toFixed(2);
+            document.getElementById('display-rect-b').textContent = b.toFixed(2);
+            document.getElementById('display-polar-r').textContent = r.toFixed(2);
+            document.getElementById('display-polar-theta').textContent = theta.toFixed(2);
+            document.getElementById('display-trig-r').textContent = r.toFixed(2);
+            document.getElementById('display-trig-theta').textContent = theta.toFixed(2);
+            document.getElementById('display-trig-theta2').textContent = theta.toFixed(2);
+            
+            // Sync other tab
+            document.getElementById('input-a').value = a.toFixed(2);
+            document.getElementById('input-b').value = b.toFixed(2);
+        }
+        
+        // ═══════════════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════════════
+        
+        function init() {
+            initNavigation();
+            goToSection(0); // Start at the header section
+        }
+        
+        // Start app
+        window.addEventListener('DOMContentLoaded', init);
+        
+    </script>
+</body>
+</html>

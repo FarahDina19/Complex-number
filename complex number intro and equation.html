@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Complex Numbers – Pembelajaran Interaktif</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --real-color: #2563eb;
+            --imag-color: #db2777;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --slide-h: calc(100vh - 70px);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 10px 80px;
+            color: var(--text);
+        }
+
+        /* ===== SLIDE DECK CONTAINER ===== */
+        .deck {
+            width: 100%;
+            max-width: 960px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(0,0,0,.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== SLIDE HEADER ===== */
+        .slide-header {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            padding: 22px 24px 16px;
+            text-align: center;
+        }
+        .slide-header h1 { font-size: 1.8rem; font-weight: 900; letter-spacing: -0.5px; }
+        .slide-header .subtitle { font-size: 0.9rem; opacity: .85; margin-top: 4px; }
+
+        /* ===== OBJECTIVES STRIP ===== */
+        .objectives {
+            display: flex; gap: 8px; overflow-x: auto;
+            padding: 12px 20px; background: rgba(255,255,255,.15);
+            -webkit-overflow-scrolling: touch;
+        }
+        .obj-pill {
+            flex-shrink: 0; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35);
+            border-radius: 20px; padding: 6px 14px; font-size: .78rem; color: white; white-space: nowrap;
+        }
+
+        /* ===== TAB NAV ===== */
+        .tabs {
+            display: flex; background: white; border-bottom: 2px solid var(--border);
+            overflow-x: auto; -webkit-overflow-scrolling: touch;
+        }
+        .tab-btn {
+            flex: 1; min-width: 110px; padding: 13px 10px;
+            background: white; border: none; cursor: pointer;
+            font-size: .88rem; font-weight: 700; color: var(--muted);
+            font-family: 'Nunito', sans-serif;
+            transition: all .25s; border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #f8faff; }
+
+        /* ===== SLIDE CONTENT ===== */
+        .slides { flex: 1; background: var(--bg); }
+        .slide { display: none; padding: 20px 18px; animation: slideIn .4s ease; }
+        .slide.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== CARD ===== */
+        .card {
+            background: white; border-radius: 16px; padding: 22px;
+            margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+            border: 1px solid var(--border);
+        }
+        .card h2 { color: var(--primary); font-size: 1.45rem; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .card h3 { color: var(--text); font-size: 1.15rem; font-weight: 700; margin: 18px 0 10px; }
+
+        /* ===== STORY STRIP (NEW) ===== */
+        .story-strip {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 16px; padding: 0; margin: 16px 0; overflow: hidden;
+        }
+        .story-title {
+            background: #f59e0b; color: white; padding: 10px 18px;
+            font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 8px;
+        }
+        .story-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; }
+        .panel {
+            padding: 16px; border-right: 1px solid #fcd34d; position: relative;
+        }
+        .panel:last-child { border-right: none; }
+        .panel-num {
+            background: #f59e0b; color: white; width: 24px; height: 24px;
+            border-radius: 50%; font-size: .75rem; font-weight: 900;
+            display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px;
+        }
+        .panel .emoji-big { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+        .panel p { font-size: .88rem; line-height: 1.5; color: #78350f; }
+        .panel strong { color: #92400e; }
+        .bubble {
+            background: white; border: 2px solid #f59e0b; border-radius: 12px;
+            padding: 8px 12px; font-size: .85rem; color: #92400e;
+            margin-top: 8px; font-style: italic; position: relative;
+        }
+        .bubble::before {
+            content: ''; position: absolute; top: -10px; left: 18px;
+            border: 5px solid transparent; border-bottom-color: #f59e0b;
+        }
+
+        /* ===== FORMULA BOX ===== */
+        .formula-box {
+            background: linear-gradient(135deg, #ede9fe 0%, #dbeafe 100%);
+            border: 2.5px solid var(--primary); border-radius: 14px;
+            padding: 22px; text-align: center; margin: 18px 0;
+        }
+        .formula-main { font-size: 1.9rem; font-weight: 800; color: var(--primary); margin: 12px 0; font-family: 'JetBrains Mono', monospace; }
+        .formula-desc { font-size: .92rem; color: var(--muted); margin-top: 10px; }
+        .var-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
+        .var-item { background: white; padding: 10px 14px; border-radius: 10px; border-left: 4px solid var(--primary); text-align: left; font-size: .9rem; }
+        .var-item strong { font-size: 1.1rem; }
+
+        /* ===== COLOR CODING ===== */
+        .real-part { color: var(--real-color); font-weight: 800; }
+        .imag-coef { color: var(--imag-color); font-weight: 800; }
+        .i-unit { color: #111; font-weight: 800; font-style: italic; }
+        .num-real { color: var(--real-color); font-weight: 800; }
+        .num-imag { color: var(--imag-color); font-weight: 800; }
+
+        /* ===== VISUAL DEMO BOXES ===== */
+        .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+        .demo-box { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+        .demo-box h3 { font-size: 1rem; margin-bottom: 8px; }
+
+        /* ===== REAL WORLD CALLOUT ===== */
+        .callout {
+            background: linear-gradient(135deg, #ede9fe20, #dbeafe20);
+            border-left: 5px solid var(--primary); border-radius: 12px;
+            padding: 16px 18px; margin: 16px 0;
+        }
+        .callout h3 { color: var(--primary); margin-bottom: 8px; }
+        .callout ul { margin-left: 18px; line-height: 2.1; }
+        .callout li strong { color: var(--primary); }
+
+        /* ===== TABLES ===== */
+        .tbl { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin: 16px 0; }
+        .tbl th { background: var(--primary); color: white; padding: 12px; font-size: .9rem; text-align: left; }
+        .tbl td { padding: 11px 12px; border-bottom: 1px solid var(--border); font-size: .9rem; }
+        .tbl tr:hover td { background: #f8faff; }
+
+        /* ===== TIPS / WARNING BOXES ===== */
+        .tips-box { background: #f0fdf4; border-left: 4px solid var(--secondary); border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
+        .tips-box h3, .warn-box h3 { margin-bottom: 8px; font-size: 1rem; }
+        .warn-box { background: #fef2f2; border-left: 4px solid var(--danger); border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
+        .tip-list, .warn-list { list-style: none; }
+        .tip-list li { padding: 5px 0 5px 28px; position: relative; font-size: .9rem; }
+        .tip-list li::before { content: "💡"; position: absolute; left: 0; }
+        .warn-list li { padding: 5px 0 5px 28px; position: relative; font-size: .9rem; }
+        .warn-list li::before { content: "⚠️"; position: absolute; left: 0; }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 12px 22px; border: none; border-radius: 10px;
+            font-size: .95rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px;
+            min-height: 46px; touch-action: manipulation;
+            font-family: 'Nunito', sans-serif; transition: all .18s;
+        }
+        .btn:active { transform: scale(.96); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--muted); color: white; }
+        .btn-success { background: var(--secondary); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-info { background: var(--info); color: white; padding: 9px 16px; font-size: .85rem; }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+        /* ===== INPUTS ===== */
+        input[type="number"], input[type="text"], select {
+            padding: 13px 14px; border: 2px solid var(--border); border-radius: 10px;
+            font-size: 1rem; font-family: 'Nunito', sans-serif; transition: border .2s;
+            -webkit-appearance: none; appearance: none;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+        input.correct { border-color: var(--secondary); background: #f0fdf4; }
+        input.incorrect { border-color: var(--danger); background: #fef2f2; }
+
+        .input-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+        .input-row label { font-weight: 700; font-size: .95rem; min-width: 80px; }
+
+        /* ===== FEEDBACK ===== */
+        .feedback { padding: 14px 18px; border-radius: 10px; margin: 12px 0; font-weight: 700; display: none; font-size: .95rem; animation: fbIn .3s ease; }
+        @keyframes fbIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        .feedback.show { display: block; }
+        .feedback.success { background: #dcfce7; color: #166534; border-left: 4px solid var(--secondary); }
+        .feedback.error { background: #fee2e2; color: #991b1b; border-left: 4px solid var(--danger); }
+        .feedback.hint { background: #fef9c3; color: #854d0e; border-left: 4px solid var(--warning); }
+        .feedback.info { background: #dbeafe; color: #1e40af; border-left: 4px solid var(--info); }
+
+        /* ===== STEP SOLVER ===== */
+        .solver-box { background: var(--bg); border-radius: 14px; padding: 18px; margin: 16px 0; }
+        .step { background: white; border: 2px solid var(--border); border-radius: 12px; padding: 18px; margin: 12px 0; }
+        .step.locked { opacity: .55; pointer-events: none; }
+        .step.completed { border-color: var(--secondary); background: #f0fdf4; }
+        .step-hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .step-num { background: var(--primary); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .9rem; flex-shrink: 0; }
+        .step.completed .step-num { background: var(--secondary); }
+        .progress-bar { background: var(--border); height: 9px; border-radius: 9px; overflow: hidden; margin: 16px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width .5s; border-radius: 9px; }
+
+        /* ===== EXAMPLES ===== */
+        .ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 16px 0; }
+        .ex-card { background: white; border: 2px solid var(--border); border-radius: 12px; padding: 16px; }
+        .ex-problem { background: var(--bg); border-radius: 8px; padding: 12px; margin-bottom: 10px; font-weight: 700; font-size: .95rem; }
+        .ex-solution { padding: 0; }
+        .sol-step { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin: 6px 0; font-size: .9rem; border-left: 3px solid var(--primary); }
+        .practice-display { background: linear-gradient(135deg, #ede9fe, #dbeafe); border: 2px solid var(--primary); border-radius: 12px; padding: 20px; text-align: center; font-size: 1.25rem; font-weight: 800; margin: 16px 0; font-family: 'JetBrains Mono', monospace; }
+
+        /* ===== SCORE BOARD ===== */
+        .scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: linear-gradient(135deg, var(--primary), #7c3aed); border-radius: 16px; padding: 18px; margin: 16px 0; }
+        .score-item { text-align: center; }
+        .score-val { font-size: 2rem; font-weight: 900; color: white; }
+        .score-lbl { font-size: .8rem; color: rgba(255,255,255,.8); margin-top: 4px; }
+
+        /* ===== DIFFICULTY SELECTOR ===== */
+        .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+        .diff-btn { background: white; border: 2px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: center; font-family: 'Nunito', sans-serif; transition: all .2s; }
+        .diff-btn.active { border-color: var(--primary); background: #ede9fe; }
+        .diff-btn strong { display: block; font-size: .9rem; margin-bottom: 4px; }
+        .diff-btn p { font-size: .78rem; color: var(--muted); }
+
+        /* ===== COLLAPSIBLE ===== */
+        .collapsible { background: var(--primary); color: white; border: none; border-radius: 10px; padding: 14px 18px; width: 100%; text-align: left; font-size: .95rem; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-family: 'Nunito', sans-serif; min-height: 50px; }
+        .collapsible:active { background: var(--info); }
+        .coll-content { max-height: 0; overflow: hidden; transition: max-height .35s ease; background: white; border-radius: 0 0 10px 10px; }
+        .coll-content.open { max-height: 3000px; padding: 18px; border: 2px solid var(--border); border-top: none; }
+
+        /* ===== ARGAND CANVAS ===== */
+        #argandCanvas { border: 2px solid var(--border); border-radius: 12px; background: white; cursor: crosshair; max-width: 100%; }
+        .argand-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+        .plot-controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center; width: 100%; }
+
+        /* ===== SLIDE NAV (BOTTOM) ===== */
+        .slide-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(30, 27, 75, .95); backdrop-filter: blur(10px);
+            padding: 12px 20px; display: flex; align-items: center;
+            justify-content: center; gap: 16px; z-index: 100;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3);
+            color: white; border-radius: 50%; width: 42px; height: 42px;
+            font-size: 1.2rem; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; transition: all .2s; font-family: 'Nunito', sans-serif;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,.3); }
+        .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+        .slide-indicator {
+            color: white; font-size: .9rem; font-weight: 700;
+            min-width: 140px; text-align: center; font-family: 'Nunito', sans-serif;
+        }
+        .slide-dots { display: flex; gap: 6px; align-items: center; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); cursor: pointer; transition: all .2s; }
+        .dot.active { background: white; width: 20px; border-radius: 4px; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            body { padding: 8px 8px 74px; }
+            .slide-header h1 { font-size: 1.45rem; }
+            .formula-main { font-size: 1.5rem; }
+            .card { padding: 16px; }
+            .btn { width: 100%; justify-content: center; }
+            input[type="number"], input[type="text"] { width: 100%; font-size: 16px; }
+            .ex-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== UTILITY ===== */
+        .mt { margin-top: 18px; }
+        .text-center { text-align: center; }
+        em { color: #111; font-style: italic; font-weight: 800; }
+
+        /* ===== POWERS TABLE CYCLE COLORS ===== */
+        .cycle1 { background: #dbeafe; }
+        .cycle2 { background: #fce7f3; }
+        .cycle-r { background: #dcfce7; }
+    </style>
+</head>
+<body>
+
+<div class="deck">
+
+    <!-- ===== HEADER ===== -->
+    <div class="slide-header">
+        <h1>🔢 Complex Numbers</h1>
+        <p class="subtitle">Pembelajaran Interaktif – Pendekatan Concrete → Visual → Simbol → Abstract (CVSA)</p>
+        <div class="objectives">
+            <span class="obj-pill">📌 Tulis √(-n) dalam bentuk <em>i</em></span>
+            <span class="obj-pill">📌 Permudahkan powers of <em>i</em></span>
+            <span class="obj-pill">📌 Bentuk Rectangular a + b<em>i</em></span>
+            <span class="obj-pill">📌 Plot Argand Diagram</span>
+            <span class="obj-pill">📌 Operasi +, -, ×</span>
+        </div>
+    </div>
+
+    <!-- ===== TAB NAV ===== -->
+    <div class="tabs" id="tabNav">
+        <button class="tab-btn active" onclick="gotoSlide(0,this)">🏠 Pengenalan</button>
+        <button class="tab-btn" onclick="gotoSlide(1,this)">🔷 Imaginary</button>
+        <button class="tab-btn" onclick="gotoSlide(2,this)">📊 Rectangular</button>
+        <button class="tab-btn" onclick="gotoSlide(3,this)">📈 Argand</button>
+        <button class="tab-btn" onclick="gotoSlide(4,this)">➕ Operasi</button>
+        <button class="tab-btn" onclick="gotoSlide(5,this)">✏️ Latihan</button>
+        <button class="tab-btn" onclick="gotoSlide(6,this)">🌍 Aplikasi</button>
+        <button class="tab-btn" onclick="gotoSlide(7,this)">📖 Panduan</button>
+    </div>
+
+    <!-- ===== SLIDES ===== -->
+    <div class="slides">
+
+        <!-- ====== SLIDE 0: PENGENALAN ====== -->
+        <div class="slide active" id="slide-0">
+
+            <!-- ===== STORY: HOSTEL ROOM ANALOGY ===== -->
+            <div class="story-strip">
+                <div class="story-title">🎬 Kisah Hafiz — Cari Bilik Hostel IKM Lumut</div>
+                <div class="story-panels" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+                    <div class="panel">
+                        <span class="panel-num">1</span>
+                        <span class="emoji-big">🏢</span>
+                        <p>Hafiz baru masuk IKM. Warden cakap:<br><strong>"Bilik kamu — Baris 3, Tingkat 4"</strong></p>
+                        <div class="bubble">"Ok... dua maklumat ni. Macam mana nak tulis dalam satu nombor?"</div>
+                    </div>
+                    <div class="panel">
+                        <span class="panel-num">2</span>
+                        <span class="emoji-big">🤔</span>
+                        <p>Hafiz cuba tambah: <strong>3 + 4 = 7</strong><br><br>Tapi… Bilik 7 tu tak wujud! <span style="color:#dc2626;font-weight:800;">Silap!</span></p>
+                        <div class="bubble">"Baris dan tingkat adalah DUA ARAH BERBEZA — tak boleh dicampur!"</div>
+                    </div>
+                    <div class="panel">
+                        <span class="panel-num">3</span>
+                        <span class="emoji-big">💡</span>
+                        <p>Penyelesaiannya: Guna simbol khas <em>i</em> untuk arah tegak (tingkat)!</p>
+                        <div style="background:white;border:2px solid #f59e0b;border-radius:10px;padding:10px;margin-top:8px;text-align:center;">
+                            <div style="font-size:1.3rem;font-weight:900;">Bilik = <span style="color:#2563eb;">3</span> + <span style="color:#db2777;">4</span><em>i</em></div>
+                            <div style="font-size:.78rem;margin-top:4px;color:#78350f;"><span style="color:#2563eb;font-weight:700;">3</span> = Baris mendatar &nbsp;|&nbsp; <span style="color:#db2777;font-weight:700;">4</span><em>i</em> = Tingkat menegak</div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <span class="panel-num">4</span>
+                        <span class="emoji-big">🎉</span>
+                        <p>Hafiz faham! <em>i</em> bukan nombor pelik — ia hanya tanda <strong>"arah berbeza"</strong> yang tak boleh dicampur!</p>
+                        <div class="bubble">"Complex number = dua maklumat dalam satu pakej. Macam koordinat peta!"</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== BREAKDOWN: WHERE VALUES COME FROM ===== -->
+            <div class="card" style="border:2px solid #f59e0b;background:linear-gradient(135deg,#fffbeb,#fff);">
+                <h2 style="color:#d97706;">🔍 Dari Mana Nilai Real dan Imaginary Datang?</h2>
+                <p style="font-size:.95rem;margin-bottom:14px;">Mari kita lihat <strong>step by step</strong> dari contoh Hafiz tadi:</p>
+
+                <!-- STEP BY STEP BREAKDOWN -->
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:#eff6ff;border-radius:12px;padding:14px;">
+                        <div style="background:#2563eb;color:white;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;flex-shrink:0;">1</div>
+                        <div>
+                            <strong style="color:#1d4ed8;">Kenalpasti dua nilai yang BERBEZA JENIS</strong>
+                            <div style="margin-top:6px;font-size:.92rem;">Warden sebut: <strong>Baris 3</strong> (mendatar) dan <strong>Tingkat 4</strong> (menegak)<br>
+                            → Ini dua arah yang <em>berserenjang</em> — mustahil ditambah terus!</div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:#fdf4ff;border-radius:12px;padding:14px;">
+                        <div style="background:#db2777;color:white;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;flex-shrink:0;">2</div>
+                        <div>
+                            <strong style="color:#be185d;">Nilai mendatar → jadi Real Part (a)</strong>
+                            <div style="margin-top:6px;font-size:.92rem;">Baris <strong>3</strong> → ini nombor biasa yang kita faham → <span style="color:#2563eb;font-weight:800;">a = 3</span></div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:#fdf4ff;border-radius:12px;padding:14px;">
+                        <div style="background:#7c3aed;color:white;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;flex-shrink:0;">3</div>
+                        <div>
+                            <strong style="color:#6d28d9;">Nilai menegak → jadi Imaginary Part (b<em>i</em>)</strong>
+                            <div style="margin-top:6px;font-size:.92rem;">Tingkat <strong>4</strong> → perlu simbol <em>i</em> supaya kita tahu ini "arah berbeza" → <span style="color:#db2777;font-weight:800;">b = 4</span>, jadi <span style="color:#db2777;font-weight:800;">4<em>i</em></span></div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:#f0fdf4;border-radius:12px;padding:14px;">
+                        <div style="background:#10b981;color:white;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;flex-shrink:0;">✓</div>
+                        <div>
+                            <strong style="color:#065f46;">Tulis sebagai Complex Number!</strong>
+                            <div style="margin-top:8px;text-align:center;background:white;border-radius:10px;padding:10px;border:2px solid #10b981;">
+                                <span style="font-size:1.6rem;font-weight:900;">z = <span style="color:#2563eb;">3</span> + <span style="color:#db2777;">4</span><em>i</em></span><br>
+                                <span style="font-size:.82rem;color:#64748b;">Real part (mendatar) + Imaginary part (menegak)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RULE BOX -->
+                <div style="background:#1e293b;color:white;border-radius:12px;padding:16px;margin-top:14px;text-align:center;">
+                    <div style="font-size:.85rem;opacity:.8;margin-bottom:6px;">📌 PERATURAN PENTING</div>
+                    <div style="font-size:1.05rem;font-weight:700;">Dua benda yang <span style="color:#fbbf24;">berbeza jenis / berbeza arah</span> = TIDAK BOLEH ditambah terus</div>
+                    <div style="font-size:.9rem;margin-top:6px;opacity:.85;">Kita simpan keduanya dalam satu "pakej" menggunakan simbol <em style="color:#f9a8d4;">i</em></div>
+                </div>
+            </div>
+
+            <!-- ===== 3 MORE REAL-LIFE EXAMPLES ===== -->
+            <div class="card">
+                <h2>🌍 Contoh Lain Dalam Kehidupan Harian</h2>
+                <p style="font-size:.92rem;color:var(--muted);margin-bottom:14px;">Setiap situasi di bawah ada <strong>DUA nilai berbeza jenis</strong> — itulah yang kita nyatakan sebagai complex number.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+
+                    <!-- EXAMPLE 1: KEDAI KUIH -->
+                    <div style="border:2px solid #86efac;border-radius:14px;overflow:hidden;">
+                        <div style="background:#10b981;color:white;padding:10px 14px;font-weight:800;font-size:.95rem;">🍞 Contoh 1: Pembelian Barang</div>
+                        <div style="padding:14px;font-size:.9rem;">
+                            <p style="margin-bottom:10px;">Mak Cik Rohani beli barang:<br>→ <strong>5 biji roti</strong> (boleh makan / diguna terus)<br>→ <strong>3 kupon hadiah</strong> (tak boleh makan, tapi ada nilai)</p>
+                            <div style="background:#f0fdf4;border-radius:8px;padding:10px;text-align:center;">
+                                <div style="font-size:1.2rem;font-weight:900;">Pembelian = <span style="color:#2563eb;">5</span> + <span style="color:#db2777;">3</span><em>i</em></div>
+                                <div style="font-size:.78rem;color:#64748b;margin-top:4px;"><span style="color:#2563eb;font-weight:700;">5</span> = roti (real) &nbsp;|&nbsp; <span style="color:#db2777;font-weight:700;">3</span><em>i</em> = kupon (berbeza jenis)</div>
+                            </div>
+                            <div style="margin-top:8px;font-size:.82rem;color:#64748b;">⚠️ Tak boleh tambah: 5 roti + 3 kupon ≠ 8 roti!</div>
+                        </div>
+                    </div>
+
+                    <!-- EXAMPLE 2: BADMINTON SCORE -->
+                    <div style="border:2px solid #93c5fd;border-radius:14px;overflow:hidden;">
+                        <div style="background:#2563eb;color:white;padding:10px 14px;font-weight:800;font-size:.95rem;">🏸 Contoh 2: Markah Perlawanan</div>
+                        <div style="padding:14px;font-size:.9rem;">
+                            <p style="margin-bottom:10px;">Hafiz main badminton:<br>→ <strong>6 mata</strong> dari servis sendiri<br>→ <strong>2 mata</strong> dari net shot (kategori berbeza)</p>
+                            <div style="background:#eff6ff;border-radius:8px;padding:10px;text-align:center;">
+                                <div style="font-size:1.2rem;font-weight:900;">Skor = <span style="color:#2563eb;">6</span> + <span style="color:#db2777;">2</span><em>i</em></div>
+                                <div style="font-size:.78rem;color:#64748b;margin-top:4px;"><span style="color:#2563eb;font-weight:700;">6</span> = servis (real) &nbsp;|&nbsp; <span style="color:#db2777;font-weight:700;">2</span><em>i</em> = net shot (berbeza jenis)</div>
+                            </div>
+                            <div style="margin-top:8px;font-size:.82rem;color:#64748b;">📊 Dua kategori mata direkod secara berasingan!</div>
+                        </div>
+                    </div>
+
+                    <!-- EXAMPLE 3: JALAN KE KANTIN -->
+                    <div style="border:2px solid #d8b4fe;border-radius:14px;overflow:hidden;">
+                        <div style="background:#7c3aed;color:white;padding:10px 14px;font-weight:800;font-size:.95rem;">🗺️ Contoh 3: Arah ke Kantin</div>
+                        <div style="padding:14px;font-size:.9rem;">
+                            <p style="margin-bottom:10px;">Dari asrama ke kantin:<br>→ Jalan <strong>4 langkah ke kanan</strong> (mendatar)<br>→ Kemudian <strong>3 langkah ke hadapan</strong> (menegak)</p>
+                            <div style="background:#fdf4ff;border-radius:8px;padding:10px;text-align:center;">
+                                <div style="font-size:1.2rem;font-weight:900;">Arah = <span style="color:#2563eb;">4</span> + <span style="color:#db2777;">3</span><em>i</em></div>
+                                <div style="font-size:.78rem;color:#64748b;margin-top:4px;"><span style="color:#2563eb;font-weight:700;">4</span> = kanan (R-axis) &nbsp;|&nbsp; <span style="color:#db2777;font-weight:700;">3</span><em>i</em> = hadapan (<em>i</em>-axis)</div>
+                            </div>
+                            <div style="margin-top:8px;font-size:.82rem;color:#64748b;">✅ Ini macam Argand Diagram — paksi R dan paksi <em>i</em>!</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SUMMARY TABLE -->
+                <div style="margin-top:18px;">
+                    <h3 style="margin-bottom:10px;">📋 Ringkasan: Real vs Imaginary</h3>
+                    <table class="tbl">
+                        <thead><tr><th>Situasi</th><th style="color:#93c5fd;">Real Part (a)</th><th style="color:#f9a8d4;">Imaginary Part (b)</th><th>Penulisan z</th></tr></thead>
+                        <tbody>
+                            <tr><td>🏢 Bilik hostel</td><td><strong style="color:#2563eb;">Baris = 3</strong></td><td><strong style="color:#db2777;">Tingkat = 4</strong></td><td><strong>3 + 4<em>i</em></strong></td></tr>
+                            <tr><td>🍞 Barang kedai</td><td><strong style="color:#2563eb;">Roti = 5</strong></td><td><strong style="color:#db2777;">Kupon = 3</strong></td><td><strong>5 + 3<em>i</em></strong></td></tr>
+                            <tr><td>🏸 Skor badminton</td><td><strong style="color:#2563eb;">Servis = 6</strong></td><td><strong style="color:#db2777;">Net shot = 2</strong></td><td><strong>6 + 2<em>i</em></strong></td></tr>
+                            <tr><td>🗺️ Arah jalan</td><td><strong style="color:#2563eb;">Kanan = 4</strong></td><td><strong style="color:#db2777;">Hadapan = 3</strong></td><td><strong>4 + 3<em>i</em></strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- FORMULA + QUICK CHECK -->
+            <div class="card">
+                <h2>🌟 Formula Asas Complex Number</h2>
+                <div class="formula-box">
+                    <div style="font-size:1rem;color:var(--muted);">Bentuk Umum Complex Number:</div>
+                    <div class="formula-main">z = <span class="real-part">a</span> + <span class="imag-coef">b</span><em>i</em></div>
+                    <div class="var-legend">
+                        <div class="var-item"><strong class="real-part">a</strong> = Real part<br><small>Nombor biasa / arah mendatar</small></div>
+                        <div class="var-item"><strong class="imag-coef">b</strong> = Imaginary part<br><small>Koefisien <em>i</em> / arah menegak</small></div>
+                        <div class="var-item"><strong><em>i</em></strong> = Imaginary unit<br><small>Tanda "arah berbeza" = √(−1)</small></div>
+                    </div>
+                </div>
+
+                <!-- QUICK CHECK dari cerita hostel -->
+                <div style="background:#f8faff;border:2px solid #c7d2fe;border-radius:12px;padding:16px;margin-top:16px;">
+                    <h3 style="color:var(--primary);margin-bottom:10px;">🏢 Cuba Selesaikan — Bilik Hostel Hafiz</h3>
+                    <p style="font-size:.95rem;margin-bottom:12px;">Warden kata: <strong>"Bilik kamu — Baris <span class="real-part">3</span>, Tingkat <span class="imag-coef">4</span>"</strong><br>
+                    Tulis dalam bentuk complex number: z = <span class="real-part">a</span> + <span class="imag-coef">b</span><em>i</em></p>
+                    <div class="input-row">
+                        <label class="real-part">a (Baris) =</label>
+                        <input type="number" id="hafiz-real" placeholder="?" style="width:80px;">
+                        <label class="imag-coef" style="margin-left:8px;">b (Tingkat) =</label>
+                        <input type="number" id="hafiz-imag" placeholder="?" style="width:80px;">
+                        <button class="btn btn-primary" onclick="checkHafiz()" style="margin-left:6px;">Semak!</button>
+                    </div>
+                    <div id="hafiz-feedback" class="feedback"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== SLIDE 1: IMAGINARY ====== -->
+        <div class="slide" id="slide-1">
+            <div class="card">
+                <h2>🔷 Imaginary Numbers &amp; Powers of <em>i</em></h2>
+
+                <!-- ANALOGY -->
+                <div class="story-strip" style="margin-bottom:16px;">
+                    <div class="story-title">💡 Analogi Mudah untuk Faham <em>i</em></div>
+                    <div class="story-panels">
+                        <div class="panel">
+                            <span class="emoji-big">🔄</span>
+                            <p><strong>Putaran 90°</strong> – bayangkan kamu berjalan ke hadapan. Kalau kamu pusing 90° ke kiri dua kali, kamu dah balik belakang!</p>
+                            <div class="bubble">i² = pusing 90° dua kali = balik belakang = -1</div>
+                        </div>
+                        <div class="panel">
+                            <span class="emoji-big">🎡</span>
+                            <p><strong>Roda pusingan</strong> – <em>i</em> adalah seperti roda yang berputar. Setiap kali darab dengan <em>i</em>, ia pusing selangkah!</p>
+                            <div class="bubble">i → i² → i³ → i⁴ → balik ke i (kitaran 4!)</div>
+                        </div>
+                        <div class="panel">
+                            <span class="emoji-big">🕐</span>
+                            <p><strong>Jam tangan</strong> – macam jam, pattern berulang! 1→2→3→4→1→2→… Powers of <em>i</em> sama — berulang setiap 4!</p>
+                            <div class="bubble">Selebih 1=i, selebih 2=-1, selebih 3=-i, selebih 0=1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div style="font-size:1.1rem;margin-bottom:12px;">Definisi Imaginary Unit:</div>
+                    <div class="formula-main"><em>i</em> = √(−1)</div>
+                    <div class="formula-main" style="margin-top:14px;font-size:1.6rem;"><em>i</em>² = −1</div>
+                    <div class="formula-desc">Ini definisi asas yang paling penting! <em>i</em> squared = −1</div>
+                </div>
+
+                <h3>Powers of <em>i</em> – Pattern Berulang Setiap 4!</h3>
+                <table class="tbl">
+                    <thead><tr><th>Power</th><th>Cara Kira</th><th>Jawapan</th><th>Kitaran</th></tr></thead>
+                    <tbody>
+                        <tr><td><em>i</em>¹</td><td><em>i</em></td><td><strong><em>i</em></strong></td><td class="cycle1">Cycle 1</td></tr>
+                        <tr><td><em>i</em>²</td><td><em>i</em> × <em>i</em></td><td><strong>−1</strong></td><td class="cycle1">Cycle 2</td></tr>
+                        <tr><td><em>i</em>³</td><td><em>i</em>² × <em>i</em> = −1 × <em>i</em></td><td><strong>−<em>i</em></strong></td><td class="cycle1">Cycle 3</td></tr>
+                        <tr><td><em>i</em>⁴</td><td><em>i</em>² × <em>i</em>² = (−1)(−1)</td><td><strong>1</strong></td><td class="cycle1">Cycle 4</td></tr>
+                        <tr><td><em>i</em>⁵</td><td><em>i</em>⁴ × <em>i</em> = 1 × <em>i</em></td><td><strong><em>i</em></strong></td><td class="cycle-r">↻ Ulang Cycle 1</td></tr>
+                        <tr><td><em>i</em>⁶</td><td><em>i</em>⁴ × <em>i</em>² = 1 × (−1)</td><td><strong>−1</strong></td><td class="cycle-r">↻ Ulang Cycle 2</td></tr>
+                        <tr><td><em>i</em>⁷</td><td><em>i</em>⁴ × <em>i</em>³ = 1 × (−<em>i</em>)</td><td><strong>−<em>i</em></strong></td><td class="cycle-r">↻ Ulang Cycle 3</td></tr>
+                        <tr><td><em>i</em>⁸</td><td><em>i</em>⁴ × <em>i</em>⁴ = 1 × 1</td><td><strong>1</strong></td><td class="cycle-r">↻ Ulang Cycle 4</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="tips-box">
+                    <h3>💡 Trick Pattern Magic: Bahagi dengan 4!</h3>
+                    <ul class="tip-list">
+                        <li>Remainder <strong>1</strong> → jawapan = <em>i</em></li>
+                        <li>Remainder <strong>2</strong> → jawapan = −1</li>
+                        <li>Remainder <strong>3</strong> → jawapan = −<em>i</em></li>
+                        <li>Remainder <strong>0</strong> → jawapan = 1</li>
+                    </ul>
+                    <p style="margin-top:8px;font-size:.9rem;"><strong>Contoh:</strong> <em>i</em>¹⁵ → 15 ÷ 4 = 3 remainder 3 → jawapan = −<em>i</em> ✓</p>
+                </div>
+
+                <h3 class="mt">🎯 Interactive Solver: √ Nombor Negatif</h3>
+                <div class="solver-box">
+                    <p id="sqrt-q-text">Cuba selesaikan: <strong style="font-size:1.2rem;">√(−16) = ?</strong></p>
+                    <div class="step" id="sqrt-step1">
+                        <div class="step-hdr"><span class="step-num">1</span><strong>Pisahkan: √(−16) = √16 × √(−1)</strong></div>
+                        <p>Cari: √<span id="sqrt-num-disp">16</span> = ?</p>
+                        <div class="input-row">
+                            <label>√<span id="sqrt-num-label">16</span> =</label>
+                            <input type="number" id="sqrt16-input" placeholder="?" style="width:90px;">
+                        </div>
+                        <button class="btn btn-primary" onclick="checkSqrtStep1()">Semak Step 1</button>
+                        <div id="sqrt-feedback1" class="feedback"></div>
+                    </div>
+                    <div class="step locked" id="sqrt-step2">
+                        <div class="step-hdr"><span class="step-num">2</span><strong>Ganti √(−1) dengan <em>i</em></strong></div>
+                        <p>Kita tahu √(−1) = <em>i</em>, jadi:</p>
+                        <p id="sqrt-step2-eq">√(−16) = 4 × <em>i</em> = ?</p>
+                        <div class="input-row">
+                            <label>Jawapan:</label>
+                            <input type="text" id="sqrt-final" placeholder="Contoh: 4i">
+                        </div>
+                        <button class="btn btn-primary" onclick="checkSqrtStep2()">Semak Step 2</button>
+                        <div id="sqrt-feedback2" class="feedback"></div>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="sqrt-progress" style="width:0%"></div></div>
+                    <div class="btn-row">
+                        <button class="btn btn-warning" onclick="showSqrtHint()">💡 Hint</button>
+                        <button class="btn btn-secondary" onclick="resetSqrtSolver()">🔄 Reset</button>
+                        <button class="btn btn-success" onclick="newSqrtProblem()">✨ Soalan Baru</button>
+                    </div>
+                </div>
+
+                <h3 class="mt">🎯 Interactive Solver: Powers of <em>i</em></h3>
+                <div class="solver-box">
+                    <p>Cuba selesaikan: <strong style="font-size:1.2rem;" id="power-problem"><em>i</em><sup>15</sup> = ?</strong></p>
+                    <div class="step" id="power-step1">
+                        <div class="step-hdr"><span class="step-num">1</span><strong>Bahagi power dengan 4, cari remainder</strong></div>
+                        <p>Bahagi <span id="power-num1">15</span> dengan 4:</p>
+                        <div class="input-row">
+                            <label><span id="power-num2">15</span> ÷ 4 =</label>
+                            <input type="number" id="quotient-input" placeholder="Hasil bahagi" style="width:110px;">
+                            <label>baki</label>
+                            <input type="number" id="remainder-input" placeholder="Remainder" style="width:110px;">
+                        </div>
+                        <button class="btn btn-primary" onclick="checkPowerStep1()">Semak Step 1</button>
+                        <div id="power-feedback1" class="feedback"></div>
+                    </div>
+                    <div class="step locked" id="power-step2">
+                        <div class="step-hdr"><span class="step-num">2</span><strong>Gunakan pattern untuk jawapan akhir</strong></div>
+                        <p>Guna jadual pattern: Remainder 1=<em>i</em>, 2=−1, 3=−<em>i</em>, 0=1</p>
+                        <div class="input-row">
+                            <label>Jawapan:</label>
+                            <input type="text" id="power-final" placeholder="i, -1, -i, atau 1">
+                        </div>
+                        <button class="btn btn-primary" onclick="checkPowerStep2()">Semak Step 2</button>
+                        <div id="power-feedback2" class="feedback"></div>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="power-progress" style="width:0%"></div></div>
+                    <div class="btn-row">
+                        <button class="btn btn-warning" onclick="showPowerHint()">💡 Hint</button>
+                        <button class="btn btn-secondary" onclick="resetPowerSolver()">🔄 Reset</button>
+                        <button class="btn btn-success" onclick="newPowerProblem()">✨ Soalan Baru</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== SLIDE 2: RECTANGULAR ====== -->
+        <div class="slide" id="slide-2">
+            <div class="card">
+                <h2>📊 Rectangular Form: z = <span class="real-part">a</span> + <span class="imag-coef">b</span><em>i</em></h2>
+
+                <!-- STORY TIE-IN -->
+                <div style="background:#f8faff;border:2px solid #c7d2fe;border-radius:12px;padding:14px;margin-bottom:16px;font-size:.95rem;">
+                    🔌 <strong>Sambung kisah Hafiz:</strong> Cikgu tulis impedance motor di papan: <strong>Z = <span class="real-part">5</span> + <span class="imag-coef">3</span><em>i</em></strong>.
+                    <br>Format ini dipanggil <strong>Rectangular Form</strong> — sama macam alamat rumah (No. <span class="real-part">5</span>, Lorong Imaginary <span class="imag-coef">3</span>)!
+                </div>
+
+                <div class="formula-box">
+                    <div style="font-size:1.1rem;color:var(--muted);margin-bottom:10px;">Rectangular Form:</div>
+                    <div class="formula-main">z = <span class="real-part">a</span> + <span class="imag-coef">b</span><em>i</em></div>
+                    <div class="var-legend">
+                        <div class="var-item"><strong class="real-part">a</strong> = Real part<br><small>Nombor depan (tanpa <em>i</em>)</small></div>
+                        <div class="var-item"><strong class="imag-coef">b</strong> = Imaginary part<br><small>Koefisien <em>i</em> (nombor depan <em>i</em>)</small></div>
+                        <div class="var-item"><strong><em>i</em></strong> = Imaginary unit<br><small>Simbol untuk √(−1)</small></div>
+                    </div>
+                </div>
+
+                <h3>📝 Contoh-Contoh (Identify Real &amp; Imaginary Parts)</h3>
+                <div class="ex-grid">
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 1:</strong> z = <span class="real-part">3</span> + <span class="imag-coef">4</span><em>i</em></div>
+                        <div class="sol-step"><strong class="real-part">Real part (a) = 3</strong></div>
+                        <div class="sol-step"><strong class="imag-coef">Imaginary part (b) = 4</strong></div>
+                        <div class="sol-step">✅ Complex number biasa (kedua-dua positif)</div>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 2:</strong> z = <span class="real-part">−2</span> + <span class="imag-coef">5</span><em>i</em></div>
+                        <div class="sol-step"><strong class="real-part">Real part (a) = −2</strong></div>
+                        <div class="sol-step"><strong class="imag-coef">Imaginary part (b) = 5</strong></div>
+                        <div class="sol-step">✅ Real part boleh negatif!</div>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 3:</strong> z = <span class="real-part">7</span> − <span class="imag-coef">3</span><em>i</em></div>
+                        <div class="sol-step"><strong class="real-part">Real part (a) = 7</strong></div>
+                        <div class="sol-step"><strong class="imag-coef">Imaginary part (b) = −3</strong> (tanda tolak!)</div>
+                        <div class="sol-step">⚠️ Tanda tolak = imaginary part negatif</div>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 4:</strong> z = <span class="real-part">5</span></div>
+                        <div class="sol-step"><strong class="real-part">Real part (a) = 5</strong></div>
+                        <div class="sol-step"><strong class="imag-coef">Imaginary part (b) = 0</strong></div>
+                        <div class="sol-step">✅ Pure real number → 5 + 0<em>i</em></div>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 5:</strong> z = <span class="imag-coef">6</span><em>i</em></div>
+                        <div class="sol-step"><strong class="real-part">Real part (a) = 0</strong></div>
+                        <div class="sol-step"><strong class="imag-coef">Imaginary part (b) = 6</strong></div>
+                        <div class="sol-step">✅ Pure imaginary number → 0 + 6<em>i</em></div>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 6:</strong> z = −<em>i</em></div>
+                        <div class="sol-step"><strong class="real-part">Real part (a) = 0</strong></div>
+                        <div class="sol-step"><strong class="imag-coef">Imaginary part (b) = −1</strong></div>
+                        <div class="sol-step">⚠️ −<em>i</em> bermakna koefisien = −1</div>
+                    </div>
+                </div>
+
+                <div class="warn-box">
+                    <h3>⚠️ Kesalahan Biasa Pelajar</h3>
+                    <ul class="warn-list">
+                        <li><strong>Salah:</strong> 3<em>i</em> + 4 → <strong>Betul:</strong> 4 + 3<em>i</em> (real part sentiasa di depan)</li>
+                        <li><strong>Salah:</strong> 5 + <em>i</em>4 → <strong>Betul:</strong> 5 + 4<em>i</em> (koefisien di depan <em>i</em>)</li>
+                        <li><strong>Salah:</strong> Tulis imaginary part sebagai 3 bila ada z = 7 − 3<em>i</em> → <strong>Betul:</strong> b = −3</li>
+                    </ul>
+                </div>
+
+                <h3 class="mt">🎯 Practice: Identify Parts</h3>
+                <div class="solver-box">
+                    <div class="practice-display" id="identify-problem">z = <span class="num-real">8</span> − <span class="num-imag">6</span><em>i</em></div>
+                    <div class="input-row">
+                        <label class="real-part">Real part (a) =</label>
+                        <input type="number" id="real-part-input" placeholder="?" style="width:100px;">
+                    </div>
+                    <div class="input-row">
+                        <label class="imag-coef">Imaginary part (b) =</label>
+                        <input type="number" id="imag-part-input" placeholder="?" style="width:100px;">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="checkIdentifyParts()">✓ Semak Jawapan</button>
+                        <button class="btn btn-success" onclick="newIdentifyProblem()">✨ Soalan Baru</button>
+                        <button class="btn btn-warning" onclick="showIdentifyAnswer()">💡 Tunjuk Jawapan</button>
+                    </div>
+                    <div id="identify-feedback" class="feedback"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== SLIDE 3: ARGAND ====== -->
+        <div class="slide" id="slide-3">
+            <div class="card">
+                <h2>📈 Argand Diagram</h2>
+
+                <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:14px;margin-bottom:16px;font-size:.95rem;">
+                    🏢 <strong>Ingat bilik hostel Hafiz?</strong> Baris 3 = <strong style="color:#2563eb;">Paksi-R</strong>, Tingkat 4 = <strong style="color:#db2777;">Paksi-<em>i</em></strong>.
+                    Argand Diagram adalah <em>peta</em> untuk complex numbers — persis macam lakaran bilik hostel!
+                    Setiap complex number ada <em>satu titik khusus</em> sahaja pada peta ini.
+                </div>
+
+                <div class="demo-grid">
+                    <div class="demo-box">
+                        <h3 class="real-part">Paksi-R (Mendatar)</h3>
+                        <p><strong>Real Axis</strong></p>
+                        <p style="font-size:.85rem;">Plot real part (a) → kiri/kanan<br>Label: <strong style="color:#2563eb;">R</strong> (positif ke kanan, negatif ke kiri)</p>
+                    </div>
+                    <div class="demo-box">
+                        <h3 class="imag-coef">Paksi-<em>i</em> (Menegak)</h3>
+                        <p><strong>Imaginary Axis</strong></p>
+                        <p style="font-size:.85rem;">Plot imaginary part (b) → atas/bawah<br>Label: <em style="color:#db2777;font-weight:800;">i</em> (positif ke atas, negatif ke bawah)</p>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div>Untuk plot z = <span class="real-part">a</span> + <span class="imag-coef">b</span><em>i</em>:</div>
+                    <div class="formula-main">Point = (<span class="real-part">a</span>, <span class="imag-coef">b</span>)</div>
+                    <div class="formula-desc">
+                        <span class="real-part"><strong>a</strong></span> → paksi <strong style="color:#2563eb;">R</strong> (mendatar, kiri/kanan)<br>
+                        <span class="imag-coef"><strong>b</strong></span> → paksi <em style="color:#db2777;font-weight:800;">i</em> (menegak, atas/bawah)
+                    </div>
+                </div>
+
+                <h3>🎨 Interactive Argand Diagram</h3>
+                <div class="argand-wrap">
+                    <canvas id="argandCanvas" width="540" height="540"></canvas>
+                    <div class="plot-controls">
+                        <div class="input-row">
+                            <label class="real-part">Real (a):</label>
+                            <input type="number" id="plot-real" value="3" min="-10" max="10" step="0.5" style="width:90px;">
+                        </div>
+                        <div class="input-row">
+                            <label class="imag-coef">Imaginary (b):</label>
+                            <input type="number" id="plot-imag" value="4" min="-10" max="10" step="0.5" style="width:90px;">
+                        </div>
+                        <button class="btn btn-primary" onclick="plotPoint()">📍 Plot Point</button>
+                        <button class="btn btn-secondary" onclick="clearArgand()">🗑️ Clear</button>
+                    </div>
+                    <div id="plot-info" style="font-size:1rem;text-align:center;font-weight:700;"></div>
+                </div>
+
+                <h3 class="mt">📝 Contoh Plot – Cuba Sendiri!</h3>
+                <div class="ex-grid">
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 1:</strong> z = 3 + 4<em>i</em></div>
+                        <div class="sol-step">Real = 3 → 3 units ke kanan</div>
+                        <div class="sol-step">Imaginary = 4 → 4 units ke atas</div>
+                        <div class="sol-step">Point = (3, 4)</div>
+                        <button class="btn btn-info" onclick="plotExample(3,4)" style="margin-top:8px;">👁️ Tunjuk dalam Diagram</button>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 2:</strong> z = −2 + 5<em>i</em></div>
+                        <div class="sol-step">Real = −2 → 2 units ke kiri</div>
+                        <div class="sol-step">Imaginary = 5 → 5 units ke atas</div>
+                        <div class="sol-step">Point = (−2, 5)</div>
+                        <button class="btn btn-info" onclick="plotExample(-2,5)" style="margin-top:8px;">👁️ Tunjuk dalam Diagram</button>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 3:</strong> z = 4 − 3<em>i</em></div>
+                        <div class="sol-step">Real = 4 → 4 units ke kanan</div>
+                        <div class="sol-step">Imaginary = −3 → 3 units ke bawah</div>
+                        <div class="sol-step">Point = (4, −3)</div>
+                        <button class="btn btn-info" onclick="plotExample(4,-3)" style="margin-top:8px;">👁️ Tunjuk dalam Diagram</button>
+                    </div>
+                    <div class="ex-card">
+                        <div class="ex-problem"><strong>Contoh 4:</strong> z = −3 − 2<em>i</em></div>
+                        <div class="sol-step">Real = −3 → 3 units ke kiri</div>
+                        <div class="sol-step">Imaginary = −2 → 2 units ke bawah</div>
+                        <div class="sol-step">Point = (−3, −2)</div>
+                        <button class="btn btn-info" onclick="plotExample(-3,-2)" style="margin-top:8px;">👁️ Tunjuk dalam Diagram</button>
+                    </div>
+                </div>
+
+                <div class="tips-box mt">
+                    <h3>💡 Tips Plot dengan Betul</h3>
+                    <ul class="tip-list">
+                        <li>Paksi-<strong style="color:#2563eb;">R</strong> = mendatar (kiri↔kanan) — untuk real part</li>
+                        <li>Paksi-<em style="color:#db2777;font-weight:800;">i</em> = menegak (atas↕bawah) — untuk imaginary part</li>
+                        <li>Nilai <strong>positif R</strong> → ke kanan; <strong>negatif R</strong> → ke kiri</li>
+                        <li>Nilai <strong>positif i</strong> → ke atas; <strong>negatif i</strong> → ke bawah</li>
+                        <li>Setiap complex number = SATU titik sahaja pada Argand diagram</li>
+                        <li>Macam cerita Hafiz: paksi-R = baris, paksi-<em>i</em> = tingkat!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== SLIDE 4: OPERASI ====== -->
+        <div class="slide" id="slide-4">
+            <div class="card">
+                <h2>➕ Operasi Complex Numbers</h2>
+
+                <!-- STORY -->
+                <div style="background:#fef9c3;border:2px solid #fbbf24;border-radius:12px;padding:14px;margin-bottom:16px;font-size:.95rem;">
+                    🔌 <strong>Hafiz kini ada dua motor AC:</strong> Motor A: Z₁ = <strong>(3 + 4<em>i</em>) Ω</strong> dan Motor B: Z₂ = <strong>(2 + 5<em>i</em>) Ω</strong>.<br>
+                    Kalau disambung series, jumlah impedance = Z₁ + Z₂ → Kita perlu <strong>operasi complex numbers!</strong>
+                </div>
+
+                <!-- ADDITION -->
+                <h3>1️⃣ Penambahan (Addition)</h3>
+                <div class="formula-box">
+                    <div class="formula-main" style="font-size:1.3rem;">(<span class="real-part">a</span>+<span class="imag-coef">b</span><em>i</em>) + (<span class="real-part">c</span>+<span class="imag-coef">d</span><em>i</em>) = (<span class="real-part">a+c</span>) + (<span class="imag-coef">b+d</span>)<em>i</em></div>
+                    <div class="formula-desc"><strong>Mudah:</strong> Tambah real parts, tambah imaginary parts — jangan campur antara keduanya!</div>
+                </div>
+                <div class="ex-card" style="margin-bottom:12px;">
+                    <div class="ex-problem"><strong>Contoh:</strong> (3 + 4<em>i</em>) + (2 + 5<em>i</em>)</div>
+                    <div class="sol-step"><strong>Step 1 – Real:</strong> 3 + 2 = <strong>5</strong></div>
+                    <div class="sol-step"><strong>Step 2 – Imaginary:</strong> 4<em>i</em> + 5<em>i</em> = <strong>9<em>i</em></strong></div>
+                    <div class="sol-step" style="background:#dcfce7;border-left-color:var(--secondary);">✅ <strong>Jawapan: 5 + 9<em>i</em></strong></div>
+                </div>
+
+                <!-- SUBTRACTION -->
+                <h3>2️⃣ Penolakan (Subtraction)</h3>
+                <div class="formula-box">
+                    <div class="formula-main" style="font-size:1.3rem;">(<span class="real-part">a</span>+<span class="imag-coef">b</span><em>i</em>) − (<span class="real-part">c</span>+<span class="imag-coef">d</span><em>i</em>) = (<span class="real-part">a−c</span>) + (<span class="imag-coef">b−d</span>)<em>i</em></div>
+                    <div class="formula-desc"><strong>Mudah:</strong> Tolak real parts, tolak imaginary parts — tapi hati-hati tanda!</div>
+                </div>
+                <div class="ex-card" style="margin-bottom:12px;">
+                    <div class="ex-problem"><strong>Contoh:</strong> (7 + 3<em>i</em>) − (2 + 5<em>i</em>)</div>
+                    <div class="sol-step"><strong>Step 1 – Real:</strong> 7 − 2 = <strong>5</strong></div>
+                    <div class="sol-step"><strong>Step 2 – Imaginary:</strong> 3<em>i</em> − 5<em>i</em> = <strong>−2<em>i</em></strong></div>
+                    <div class="sol-step" style="background:#dcfce7;border-left-color:var(--secondary);">✅ <strong>Jawapan: 5 − 2<em>i</em></strong></div>
+                </div>
+
+                <!-- MULTIPLICATION -->
+                <h3>3️⃣ Pendaraban (Multiplication) – FOIL Method</h3>
+                <div class="formula-box">
+                    <div class="formula-main" style="font-size:1.2rem;">(<span class="real-part">a</span>+<span class="imag-coef">b</span><em>i</em>) × (<span class="real-part">c</span>+<span class="imag-coef">d</span><em>i</em>) = (<span class="real-part">ac−bd</span>) + (<span class="imag-coef">ad+bc</span>)<em>i</em></div>
+                    <div class="formula-desc">Gunakan <strong>FOIL</strong> dan ingat <em>i</em>² = −1 !</div>
+                </div>
+                <div class="ex-card" style="margin-bottom:12px;">
+                    <div class="ex-problem"><strong>Contoh:</strong> (3 + 2<em>i</em>) × (1 + 4<em>i</em>)</div>
+                    <div class="sol-step"><strong>F</strong>irst: 3×1 = 3</div>
+                    <div class="sol-step"><strong>O</strong>uter: 3×4<em>i</em> = 12<em>i</em></div>
+                    <div class="sol-step"><strong>I</strong>nner: 2<em>i</em>×1 = 2<em>i</em></div>
+                    <div class="sol-step"><strong>L</strong>ast: 2<em>i</em>×4<em>i</em> = 8<em>i</em>² = 8(−1) = <strong>−8</strong></div>
+                    <div class="sol-step"><strong>Kumpul:</strong> (3−8) + (12+2)<em>i</em></div>
+                    <div class="sol-step" style="background:#dcfce7;border-left-color:var(--secondary);">✅ <strong>Jawapan: −5 + 14<em>i</em></strong></div>
+                </div>
+
+                <h3 class="mt">🎯 Interactive Solver: Pilih Operasi</h3>
+                <div class="solver-box">
+                    <div class="practice-display" id="operation-problem">
+                        (<span class="num-real">4</span> + <span class="num-imag">3</span><em>i</em>) + (<span class="num-real">2</span> + <span class="num-imag">5</span><em>i</em>) = ?
+                    </div>
+
+                    <div class="step" id="op-step1">
+                        <div class="step-hdr"><span class="step-num">1</span><strong id="op-step1-title">Kira real parts</strong></div>
+                        <p id="op-step1-desc">4 + 2 = ?</p>
+                        <div class="input-row">
+                            <label class="real-part">Real part hasil =</label>
+                            <input type="number" id="op-real-input" placeholder="?" style="width:100px;">
+                        </div>
+                        <button class="btn btn-primary" onclick="checkOpStep1()">Semak Step 1</button>
+                        <div id="op-feedback1" class="feedback"></div>
+                    </div>
+
+                    <div class="step locked" id="op-step2">
+                        <div class="step-hdr"><span class="step-num">2</span><strong id="op-step2-title">Kira imaginary parts</strong></div>
+                        <p id="op-step2-desc">3 + 5 = ?</p>
+                        <div class="input-row">
+                            <label class="imag-coef">Imaginary part hasil =</label>
+                            <input type="number" id="op-imag-input" placeholder="?" style="width:100px;">
+                        </div>
+                        <button class="btn btn-primary" onclick="checkOpStep2()">Semak Step 2</button>
+                        <div id="op-feedback2" class="feedback"></div>
+                    </div>
+
+                    <div class="progress-bar"><div class="progress-fill" id="op-progress" style="width:0%"></div></div>
+
+                    <div class="btn-row">
+                        <select id="operation-type" style="padding:12px 14px;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;">
+                            <option value="add">Tambah (+)</option>
+                            <option value="subtract">Tolak (−)</option>
+                            <option value="multiply">Darab (×)</option>
+                        </select>
+                        <button class="btn btn-success" onclick="newOperationProblem()">✨ Soalan Baru</button>
+                        <button class="btn btn-warning" onclick="showOperationHint()">💡 Hint / Jawapan</button>
+                        <button class="btn btn-secondary" onclick="resetOperationSolver()">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <div class="warn-box">
+                    <h3>⚠️ Kesalahan Biasa</h3>
+                    <ul class="warn-list">
+                        <li>Lupa tukar <em>i</em>² kepada −1 semasa multiply</li>
+                        <li>Tambah real dengan imaginary → 3 + 2<em>i</em> BUKAN 5<em>i</em>!</li>
+                        <li>Sign error bila tolak: 3<em>i</em> − 5<em>i</em> = −2<em>i</em>, bukan 2<em>i</em></li>
+                        <li>Lupa FOIL semua 4 terms dalam multiplication</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== SLIDE 5: LATIHAN ====== -->
+        <div class="slide" id="slide-5">
+            <div class="card">
+                <h2>✏️ Latihan Practice</h2>
+
+                <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:14px;margin-bottom:16px;font-size:.95rem;">
+                    🏆 Hafiz dah belajar semua konsep — sekarang giliran kamu test skill!
+                    Pilih level dan cuba jawab soalan. Guna button <strong>"💡 Tunjuk Solution"</strong> kalau stuck!
+                </div>
+
+                <div class="scoreboard">
+                    <div class="score-item"><div class="score-val" id="correct-count">0</div><div class="score-lbl">✓ Betul</div></div>
+                    <div class="score-item"><div class="score-val" id="wrong-count">0</div><div class="score-lbl">✗ Salah</div></div>
+                    <div class="score-item"><div class="score-val" id="accuracy">0%</div><div class="score-lbl">Accuracy</div></div>
+                </div>
+
+                <h3>Pilih Level:</h3>
+                <div class="diff-grid">
+                    <button class="diff-btn active" onclick="setDifficulty('easy',this)">
+                        <strong>🟢 Level 1: Asas</strong>
+                        <p>Operasi tambah &amp; tolak, nombor kecil</p>
+                    </button>
+                    <button class="diff-btn" onclick="setDifficulty('medium',this)">
+                        <strong>🟡 Level 2: Sederhana</strong>
+                        <p>Semua operasi, nombor campuran</p>
+                    </button>
+                    <button class="diff-btn" onclick="setDifficulty('hard',this)">
+                        <strong>🔴 Level 3: Mencabar</strong>
+                        <p>Nombor besar, multiply termasuk</p>
+                    </button>
+                </div>
+
+                <div class="practice-display" id="practice-problem-display">
+                    Klik "✨ Generate Soalan" untuk mula!
+                </div>
+
+                <div class="input-row" style="justify-content:center;">
+                    <label>Jawapan:</label>
+                    <input type="text" id="practice-answer" placeholder="Contoh: 3+4i atau -2-5i" style="min-width:220px;">
+                </div>
+                <p style="text-align:center;font-size:.82rem;color:var(--muted);margin-top:4px;">
+                    Format diterima: 3+4i, 3 + 4i, 4i+3, 3+4*i, -5, 4i, dll.
+                </p>
+
+                <div class="btn-row" style="justify-content:center;">
+                    <button class="btn btn-success" onclick="generatePracticeProblem()">✨ Generate Soalan</button>
+                    <button class="btn btn-primary" onclick="checkPracticeAnswer()">✓ Check Jawapan</button>
+                    <button class="btn btn-warning" onclick="showPracticeSolution()">💡 Tunjuk Solution</button>
+                    <button class="btn btn-danger" onclick="resetPracticeScore()">🔄 Reset Score</button>
+                </div>
+
+                <div id="practice-feedback" class="feedback"></div>
+                <div id="practice-solution" class="feedback info" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ====== SLIDE 6: APLIKASI SEBENAR ====== -->
+        <div class="slide" id="slide-6">
+
+            <!-- HERO INTRO -->
+            <div style="background:linear-gradient(135deg,#1e1b4b,#4338ca);border-radius:18px;padding:24px 20px;margin-bottom:18px;text-align:center;color:white;">
+                <div style="font-size:2.5rem;margin-bottom:8px;">🌍</div>
+                <h2 style="color:white;font-size:1.5rem;margin-bottom:8px;">Aplikasi Sebenar Complex Numbers</h2>
+                <p style="opacity:.85;font-size:.95rem;max-width:600px;margin:0 auto;">Complex numbers bukan sekadar matematik kelas — ia digunakan <strong>setiap hari</strong> oleh jurutera, doktor, pembangun perisian dan banyak lagi. Mari kita lihat bagaimana!</p>
+            </div>
+
+            <!-- ===== FIELD 1: ELEKTRIK & ELEKTRONIK ===== -->
+            <div class="card" style="border-top:5px solid #f59e0b;">
+                <h2 style="color:#d97706;">⚡ 1. Kejuruteraan Elektrik &amp; Elektronik</h2>
+                <p style="font-size:.95rem;line-height:1.75;margin-bottom:14px;">Ini adalah bidang yang <strong>paling banyak</strong> menggunakan complex numbers! Pelajar IKM Elektrik akan jumpa ini dalam kursus litar AC.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;">
+                    <div style="background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:16px;">
+                        <strong style="color:#92400e;font-size:.95rem;">📌 Konsep: Impedance (Z)</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Dalam litar AC, rintangan tidak sekadar satu nilai. Ada dua komponen:<br>
+                        → <strong style="color:#2563eb;">Resistance (R)</strong> — menentang arus (Ohm)<br>
+                        → <strong style="color:#db2777;">Reactance (X)</strong> — simpan &amp; lepas tenaga (Ohm)</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:10px;text-align:center;border:1.5px solid #fcd34d;">
+                            <div style="font-size:1.2rem;font-weight:900;">Z = <span style="color:#2563eb;">R</span> + <span style="color:#db2777;">X</span><em>i</em></div>
+                            <div style="font-size:.78rem;color:#64748b;margin-top:4px;">Impedance = Resistance + Reactance<em>i</em></div>
+                        </div>
+                    </div>
+                    <div style="background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:16px;">
+                        <strong style="color:#92400e;font-size:.95rem;">🔢 Contoh Pengiraan Sebenar</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Motor kipas meja: R = <strong style="color:#2563eb;">30Ω</strong>, X = <strong style="color:#db2777;">40Ω</strong></p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:8px;font-size:.88rem;border:1.5px solid #fcd34d;">
+                            <div>Z = <span style="color:#2563eb;">30</span> + <span style="color:#db2777;">40</span><em>i</em> Ω</div>
+                            <div style="margin-top:4px;color:#64748b;">|Z| = √(30² + 40²) = √(900+1600)</div>
+                            <div style="margin-top:4px;color:#64748b;">|Z| = √2500 = <strong style="color:#10b981;">50Ω</strong></div>
+                            <div style="margin-top:4px;font-size:.8rem;color:#92400e;">↑ Jurutera kira arus: I = V÷Z</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#fef9c3;border-radius:12px;padding:14px;font-size:.9rem;">
+                    <strong>🛠️ Di mana pelajar IKM akan guna ini?</strong><br>
+                    <span style="margin-top:6px;display:block;line-height:1.8;">
+                    ✅ Kira arus dalam litar motor AC &nbsp;|&nbsp; ✅ Analisa litar penapis (filter circuit)<br>
+                    ✅ Reka bentuk transformer &nbsp;|&nbsp; ✅ Diagnos kerosakan litar power supply<br>
+                    ✅ Kira faktor kuasa (power factor) dalam mesin industri
+                    </span>
+                </div>
+            </div>
+
+            <!-- ===== FIELD 2: TELEKOMUNIKASI ===== -->
+            <div class="card" style="border-top:5px solid #06b6d4;">
+                <h2 style="color:#0891b2;">📡 2. Telekomunikasi &amp; Komunikasi Tanpa Wayar</h2>
+                <p style="font-size:.95rem;line-height:1.75;margin-bottom:14px;">WiFi, 4G, 5G, radio FM — semua ini bergantung pada complex numbers untuk <strong>hantar dan terima maklumat</strong>.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;">
+                    <div style="background:#ecfeff;border:2px solid #67e8f9;border-radius:12px;padding:16px;">
+                        <strong style="color:#0e7490;font-size:.95rem;">📌 Konsep: Signal Processing</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Gelombang radio diwakili sebagai:<br>
+                        → <strong style="color:#2563eb;">Bahagian real</strong> = amplitud gelombang<br>
+                        → <strong style="color:#db2777;">Bahagian imaginary</strong> = fasa gelombang (bila gelombang "start")</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:10px;text-align:center;border:1.5px solid #67e8f9;">
+                            <div style="font-size:1.1rem;font-weight:900;">Signal = <span style="color:#2563eb;">A</span>cos(θ) + <span style="color:#db2777;">A</span>sin(θ)<em>i</em></div>
+                            <div style="font-size:.78rem;color:#64748b;margin-top:4px;">A = amplitud, θ = sudut fasa</div>
+                        </div>
+                    </div>
+                    <div style="background:#ecfeff;border:2px solid #67e8f9;border-radius:12px;padding:16px;">
+                        <strong style="color:#0e7490;font-size:.95rem;">🔢 Contoh: WiFi Router</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Router WiFi hantar data dengan dua gelombang bergabung:</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:8px;font-size:.88rem;border:1.5px solid #67e8f9;">
+                            <div>Gelombang A = <span style="color:#2563eb;">3</span> + <span style="color:#db2777;">4</span><em>i</em></div>
+                            <div style="margin-top:4px;color:#64748b;">Kekuatan signal = |A| = √(3²+4²)</div>
+                            <div style="margin-top:4px;color:#64748b;">= √(9+16) = √25 = <strong style="color:#10b981;">5 unit</strong></div>
+                            <div style="margin-top:4px;font-size:.8rem;color:#0e7490;">↑ Ini yang menentukan kelajuan download!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#cffafe;border-radius:12px;padding:14px;font-size:.9rem;">
+                    <strong>📱 Aplikasi Harian yang Bergantung pada Ini:</strong><br>
+                    <span style="margin-top:6px;display:block;line-height:1.8;">
+                    📶 WiFi 5GHz &amp; 2.4GHz &nbsp;|&nbsp; 📺 Siaran TV digital (DVB-T) &nbsp;|&nbsp; 📞 Panggilan telefon 4G/5G<br>
+                    🛰️ GPS satellite tracking &nbsp;|&nbsp; 📻 Radio FM/AM &nbsp;|&nbsp; 🎧 Bluetooth earphone
+                    </span>
+                </div>
+            </div>
+
+            <!-- ===== FIELD 3: MEKANIKAL ===== -->
+            <div class="card" style="border-top:5px solid #10b981;">
+                <h2 style="color:#047857;">⚙️ 3. Kejuruteraan Mekanikal</h2>
+                <p style="font-size:.95rem;line-height:1.75;margin-bottom:14px;">Pelajar IKM Mekanikal akan gunakan complex numbers untuk <strong>analisa getaran dan putaran mesin</strong>.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;">
+                    <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:16px;">
+                        <strong style="color:#166534;font-size:.95rem;">📌 Konsep: Analisa Getaran (Vibration)</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Apabila enjin bergetar, ia bergerak dalam <strong>dua arah secara serentak</strong>:<br>
+                        → <strong style="color:#2563eb;">Paksi-x</strong> = getaran mendatar<br>
+                        → <strong style="color:#db2777;">Paksi-y</strong> = getaran menegak<br>
+                        Jurutera tulis ini sebagai complex number!</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:10px;text-align:center;border:1.5px solid #86efac;">
+                            <div style="font-size:1.1rem;font-weight:900;">Getaran = <span style="color:#2563eb;">2</span> + <span style="color:#db2777;">5</span><em>i</em> mm</div>
+                            <div style="font-size:.78rem;color:#64748b;margin-top:4px;">2mm mendatar + 5mm menegak</div>
+                        </div>
+                    </div>
+                    <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:16px;">
+                        <strong style="color:#166534;font-size:.95rem;">🔢 Contoh: Analisa Bearing Mesin</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Sensor pada bearing kilang mengesan getaran:</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:8px;font-size:.88rem;border:1.5px solid #86efac;">
+                            <div>Normal: Z = <span style="color:#2563eb;">1</span> + <span style="color:#db2777;">1</span><em>i</em> mm</div>
+                            <div style="margin-top:4px;color:#ef4444;font-weight:700;">Rosak: Z = <span style="color:#2563eb;">8</span> + <span style="color:#db2777;">12</span><em>i</em> mm</div>
+                            <div style="margin-top:4px;color:#64748b;">|Z normal| = √(1+1) ≈ 1.4mm</div>
+                            <div style="margin-top:4px;color:#ef4444;">|Z rosak| = √(64+144) ≈ 14.4mm</div>
+                            <div style="margin-top:4px;font-size:.8rem;color:#166534;">↑ 10× lebih besar = tanda bahaya!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#dcfce7;border-radius:12px;padding:14px;font-size:.9rem;">
+                    <strong>🔧 Di mana jurutera mekanikal guna ini?</strong><br>
+                    <span style="margin-top:6px;display:block;line-height:1.8;">
+                    🏭 Monitor getaran mesin kilang &nbsp;|&nbsp; 🚗 Analisa tayar dan suspension kereta<br>
+                    ✈️ Ujian getaran pada badan kapal terbang &nbsp;|&nbsp; 🏗️ Analisa kestabilan bangunan dan jambatan<br>
+                    🔩 Diagnos kerosakan awal pada motor &amp; pump
+                    </span>
+                </div>
+            </div>
+
+            <!-- ===== FIELD 4: KOMPUTER & IT ===== -->
+            <div class="card" style="border-top:5px solid #8b5cf6;">
+                <h2 style="color:#6d28d9;">💻 4. Sains Komputer &amp; Teknologi Maklumat</h2>
+                <p style="font-size:.95rem;line-height:1.75;margin-bottom:14px;">Grafik komputer, penyuntingan imej, keselamatan data — semuanya menggunakan complex numbers <strong>di belakang tabir</strong>.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;">
+                    <div style="background:#fdf4ff;border:2px solid #d8b4fe;border-radius:12px;padding:16px;">
+                        <strong style="color:#6d28d9;font-size:.95rem;">📌 Konsep: Transformasi Imej (FFT)</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;"><strong>Fast Fourier Transform (FFT)</strong> menggunakan complex numbers untuk <em>pisahkan</em> warna dan kecerahan dalam imej digital:<br>
+                        → <strong style="color:#2563eb;">Real part</strong> = maklumat warna<br>
+                        → <strong style="color:#db2777;">Imaginary part</strong> = maklumat terang/gelap</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:10px;font-size:.82rem;border:1.5px solid #d8b4fe;">
+                            <div style="text-align:center;font-weight:700;">Pixel = <span style="color:#2563eb;">128</span> + <span style="color:#db2777;">64</span><em>i</em></div>
+                            <div style="text-align:center;color:#64748b;margin-top:4px;">Nilai warna + Kecerahan</div>
+                        </div>
+                    </div>
+                    <div style="background:#fdf4ff;border:2px solid #d8b4fe;border-radius:12px;padding:16px;">
+                        <strong style="color:#6d28d9;font-size:.95rem;">🔢 Contoh: Filter Bunyi (Audio)</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Aplikasi musik (Spotify, YouTube) guna complex numbers untuk <strong>filter bunyi bising</strong> &amp; tingkatkan kualiti audio:</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:8px;font-size:.88rem;border:1.5px solid #d8b4fe;">
+                            <div>Bunyi asal: signal = <span style="color:#2563eb;">5</span> + <span style="color:#db2777;">3</span><em>i</em></div>
+                            <div style="margin-top:4px;color:#64748b;">Filter hilangkan noise:</div>
+                            <div style="margin-top:4px;color:#10b981;font-weight:700;">Output: <span style="color:#2563eb;">5</span> + <span style="color:#db2777;">0</span><em>i</em> = 5 (bersih!)</div>
+                            <div style="margin-top:4px;font-size:.8rem;color:#6d28d9;">↑ Imaginary part dibuang = noise hilang</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#ede9fe;border-radius:12px;padding:14px;font-size:.9rem;">
+                    <strong>💡 Produk teknologi yang menggunakan ini setiap hari:</strong><br>
+                    <span style="margin-top:6px;display:block;line-height:1.8;">
+                    🎮 Rendering grafik 3D (Unreal Engine, Unity) &nbsp;|&nbsp; 📸 Penapis kamera smartphone (blur, HDR)<br>
+                    🎵 Pemprose audio Spotify &amp; YouTube &nbsp;|&nbsp; 🔐 Enkripsi data &amp; keselamatan WhatsApp<br>
+                    🤖 Pembelajaran mesin &amp; AI (Neural Network)
+                    </span>
+                </div>
+            </div>
+
+            <!-- ===== FIELD 5: PERUBATAN ===== -->
+            <div class="card" style="border-top:5px solid #ef4444;">
+                <h2 style="color:#b91c1c;">🏥 5. Perubatan &amp; Kejuruteraan Bioperubatan</h2>
+                <p style="font-size:.95rem;line-height:1.75;margin-bottom:14px;">Mesin MRI, EEG otak, dan ultrasound semuanya bergantung pada complex numbers untuk <strong>hasilkan imej perubatan</strong>.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;">
+                    <div style="background:#fff1f2;border:2px solid #fca5a5;border-radius:12px;padding:16px;">
+                        <strong style="color:#b91c1c;font-size:.95rem;">📌 Konsep: Imbasan MRI</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Mesin MRI menghantar gelombang radio ke dalam badan. Gelombang yang dipantul balik dianalisis menggunakan complex numbers:<br>
+                        → <strong style="color:#2563eb;">Real part</strong> = kekuatan isyarat (ada tisu di sana?)<br>
+                        → <strong style="color:#db2777;">Imaginary part</strong> = jenis tisu (lemak, otot, air?)</p>
+                    </div>
+                    <div style="background:#fff1f2;border:2px solid #fca5a5;border-radius:12px;padding:16px;">
+                        <strong style="color:#b91c1c;font-size:.95rem;">🔢 Contoh: EEG Imbas Otak</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Doktor analisa gelombang otak pesakit:</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:8px;font-size:.88rem;border:1.5px solid #fca5a5;">
+                            <div>Normal: Z = <span style="color:#2563eb;">10</span> + <span style="color:#db2877;">2</span><em>i</em> μV</div>
+                            <div style="margin-top:4px;color:#ef4444;font-weight:700;">Epilepsi: Z = <span style="color:#2563eb;">10</span> + <span style="color:#db2777;">50</span><em>i</em> μV</div>
+                            <div style="margin-top:4px;font-size:.8rem;color:#b91c1c;">↑ Imaginary part melonjak = tanda serangan!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#fee2e2;border-radius:12px;padding:14px;font-size:.9rem;">
+                    <strong>🩺 Peralatan perubatan yang bergantung pada complex numbers:</strong><br>
+                    <span style="margin-top:6px;display:block;line-height:1.8;">
+                    🧲 Mesin MRI (imbasan badan tanpa pembedahan) &nbsp;|&nbsp; 🔊 Ultrasound (bayi dalam kandungan)<br>
+                    🧠 EEG (imbas gelombang otak) &nbsp;|&nbsp; ❤️ ECG (monitor degupan jantung)<br>
+                    💊 Analisis komposisi ubat melalui spektroskopi
+                    </span>
+                </div>
+            </div>
+
+            <!-- ===== FIELD 6: AUTOMOTIF ===== -->
+            <div class="card" style="border-top:5px solid #f97316;">
+                <h2 style="color:#c2410c;">🚗 6. Industri Automotif</h2>
+                <p style="font-size:.95rem;line-height:1.75;margin-bottom:14px;">Kereta moden — terutama kereta elektrik (EV) — bergantung pada complex numbers untuk <strong>kawalan motor dan navigasi</strong>.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;">
+                    <div style="background:#fff7ed;border:2px solid #fed7aa;border-radius:12px;padding:16px;">
+                        <strong style="color:#c2410c;font-size:.95rem;">📌 Konsep: Kawalan Motor EV</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Motor kereta elektrik (Tesla, Proton eV) menggunakan 3-phase AC motor. Kawalan kelajuan dan tork menggunakan complex numbers untuk kira arah putaran motor:</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:10px;text-align:center;border:1.5px solid #fed7aa;">
+                            <div style="font-size:1.1rem;font-weight:900;">V = <span style="color:#2563eb;">220</span> + <span style="color:#db2777;">0</span><em>i</em> V → maju</div>
+                            <div style="font-size:.85rem;font-weight:900;margin-top:4px;">V = <span style="color:#2563eb;">0</span> + <span style="color:#db2777;">220</span><em>i</em> V → pusing kiri</div>
+                        </div>
+                    </div>
+                    <div style="background:#fff7ed;border:2px solid #fed7aa;border-radius:12px;padding:16px;">
+                        <strong style="color:#c2410c;font-size:.95rem;">🔢 Contoh: ABS Brake System</strong>
+                        <p style="font-size:.88rem;margin-top:8px;line-height:1.6;">Sistem ABS (anti-lock braking) kira putaran roda:</p>
+                        <div style="background:white;border-radius:8px;padding:10px;margin-top:8px;font-size:.88rem;border:1.5px solid #fed7aa;">
+                            <div>Roda kiri: ω = <span style="color:#2563eb;">40</span> + <span style="color:#db2777;">2</span><em>i</em> rad/s</div>
+                            <div style="margin-top:4px;">Roda kanan: ω = <span style="color:#2563eb;">38</span> + <span style="color:#db2777;">3</span><em>i</em> rad/s</div>
+                            <div style="margin-top:4px;font-size:.8rem;color:#c2410c;">↑ Beza kelajuan → tayar slip → ABS aktif!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#ffedd5;border-radius:12px;padding:14px;font-size:.9rem;">
+                    <strong>🚙 Teknologi kereta yang menggunakan complex numbers:</strong><br>
+                    <span style="margin-top:6px;display:block;line-height:1.8;">
+                    ⚡ Motor inverter kereta elektrik (EV) &nbsp;|&nbsp; 🛞 Sistem ABS &amp; ESP (kawalan kestabilan)<br>
+                    🗺️ GPS navigasi &amp; lane detection &nbsp;|&nbsp; 🔊 Sistem audio premium (DSP)<br>
+                    🤖 Self-driving car (autonomous vehicle)
+                    </span>
+                </div>
+            </div>
+
+            <!-- ===== SUMMARY TABLE ===== -->
+            <div class="card" style="background:linear-gradient(135deg,#f8faff,#f0f9ff);">
+                <h2>📋 Rumusan: Complex Numbers Merentas Bidang</h2>
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>Bidang</th>
+                            <th style="color:#93c5fd;">Real Part (a)</th>
+                            <th style="color:#f9a8d4;">Imaginary Part (b<em>i</em>)</th>
+                            <th>Tujuan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>⚡ Elektrik</td>
+                            <td><strong style="color:#2563eb;">Resistance (R)</strong></td>
+                            <td><strong style="color:#db2777;">Reactance (X)</strong></td>
+                            <td>Kira impedance litar AC</td>
+                        </tr>
+                        <tr>
+                            <td>📡 Telekomunikasi</td>
+                            <td><strong style="color:#2563eb;">Amplitud signal</strong></td>
+                            <td><strong style="color:#db2777;">Fasa signal</strong></td>
+                            <td>Hantar data WiFi/5G</td>
+                        </tr>
+                        <tr>
+                            <td>⚙️ Mekanikal</td>
+                            <td><strong style="color:#2563eb;">Getaran mendatar</strong></td>
+                            <td><strong style="color:#db2777;">Getaran menegak</strong></td>
+                            <td>Analisa kerosakan mesin</td>
+                        </tr>
+                        <tr>
+                            <td>💻 IT/Komputer</td>
+                            <td><strong style="color:#2563eb;">Data warna/audio</strong></td>
+                            <td><strong style="color:#db2777;">Fasa/kecerahan</strong></td>
+                            <td>Proses imej &amp; bunyi</td>
+                        </tr>
+                        <tr>
+                            <td>🏥 Perubatan</td>
+                            <td><strong style="color:#2563eb;">Kekuatan isyarat</strong></td>
+                            <td><strong style="color:#db2777;">Jenis tisu</strong></td>
+                            <td>Imbasan MRI, EEG</td>
+                        </tr>
+                        <tr>
+                            <td>🚗 Automotif</td>
+                            <td><strong style="color:#2563eb;">Komponen maju</strong></td>
+                            <td><strong style="color:#db2777;">Komponen pusing</strong></td>
+                            <td>Kawalan motor EV</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="background:#1e293b;color:white;border-radius:12px;padding:16px;margin-top:14px;text-align:center;">
+                    <div style="font-size:1.1rem;font-weight:800;margin-bottom:6px;">💬 Pesanan untuk Pelajar</div>
+                    <p style="font-size:.92rem;line-height:1.7;opacity:.9;">
+                        Setiap kali kamu guna WiFi, tengok TV, naik kereta atau pergi hospital —<br>
+                        ada jurutera yang tulis <strong style="color:#fbbf24;">z = a + b<em>i</em></strong> untuk buat semua itu berfungsi.<br>
+                        <strong style="color:#86efac;">Kamu sedang belajar bahasa yang sama dengan mereka!</strong>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+        <!-- ====== END SLIDE 6 ====== -->
+
+        <!-- ====== SLIDE 7: PANDUAN ====== -->
+        <div class="slide" id="slide-7">
+            <div class="card">
+                <h2>📖 Panduan &amp; Formula Reference</h2>
+
+                <h3>🗺️ Cara Guna Aplikasi Ini:</h3>
+                <ol style="line-height:2.1;margin-left:20px;font-size:.95rem;">
+                    <li><strong>Slaid 1 – Pengenalan:</strong> Kisah Hafiz → faham dari mana nilai real &amp; imaginary datang</li>
+                    <li><strong>Slaid 2 – Imaginary:</strong> Definisi <em>i</em> dan pattern powers of <em>i</em></li>
+                    <li><strong>Slaid 3 – Rectangular:</strong> Cara tulis z = a + b<em>i</em> dengan betul</li>
+                    <li><strong>Slaid 4 – Argand:</strong> Plot complex numbers pada paksi-R dan paksi-<em>i</em></li>
+                    <li><strong>Slaid 5 – Operasi:</strong> Tambah, tolak, dan darab complex numbers</li>
+                    <li><strong>Slaid 6 – Latihan:</strong> Test skill dengan soalan pelbagai level</li>
+                    <li><strong>Slaid 7 – Aplikasi:</strong> Lihat bagaimana complex numbers digunakan dalam industri sebenar</li>
+                    <li><strong>Slaid 8 – Panduan:</strong> Formula reference dan tips belajar</li>
+                </ol>
+
+                <button class="collapsible" onclick="toggleColl(this)">📚 Formula Reference Card <span>▼</span></button>
+                <div class="coll-content">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding:4px 0;">
+                        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+                            <strong>Imaginary Unit</strong><br>
+                            <em>i</em> = √(−1)<br>
+                            <em>i</em>² = −1
+                        </div>
+                        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+                            <strong>Powers of <em>i</em></strong><br>
+                            <em>i</em>¹ = <em>i</em> &nbsp; <em>i</em>² = −1<br>
+                            <em>i</em>³ = −<em>i</em> &nbsp; <em>i</em>⁴ = 1<br>
+                            <em>i</em>ⁿ: bahagi n÷4, check remainder
+                        </div>
+                        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+                            <strong>Rectangular Form</strong><br>
+                            z = <span class="real-part">a</span> + <span class="imag-coef">b</span><em>i</em><br>
+                            Real part = <span class="real-part">a</span><br>
+                            Imaginary part = <span class="imag-coef">b</span>
+                        </div>
+                        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+                            <strong>Addition</strong><br>
+                            (<span class="real-part">a</span>+<span class="imag-coef">b</span><em>i</em>) + (<span class="real-part">c</span>+<span class="imag-coef">d</span><em>i</em>)<br>
+                            = (<span class="real-part">a+c</span>) + (<span class="imag-coef">b+d</span>)<em>i</em>
+                        </div>
+                        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+                            <strong>Subtraction</strong><br>
+                            (<span class="real-part">a</span>+<span class="imag-coef">b</span><em>i</em>) − (<span class="real-part">c</span>+<span class="imag-coef">d</span><em>i</em>)<br>
+                            = (<span class="real-part">a−c</span>) + (<span class="imag-coef">b−d</span>)<em>i</em>
+                        </div>
+                        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+                            <strong>Multiplication (FOIL)</strong><br>
+                            (<span class="real-part">a</span>+<span class="imag-coef">b</span><em>i</em>) × (<span class="real-part">c</span>+<span class="imag-coef">d</span><em>i</em>)<br>
+                            = (<span class="real-part">ac−bd</span>) + (<span class="imag-coef">ad+bc</span>)<em>i</em>
+                        </div>
+                        <div style="background:#f8faff;border-radius:10px;padding:14px;">
+                            <strong>Argand Diagram</strong><br>
+                            z = a + b<em>i</em> → point (a, b)<br>
+                            X-axis = Real axis<br>
+                            Y-axis = Imaginary axis
+                        </div>
+                    </div>
+                </div>
+
+                <button class="collapsible" onclick="toggleColl(this)">💡 Tips &amp; Tricks <span>▼</span></button>
+                <div class="coll-content">
+                    <ul style="line-height:2.1;margin-left:16px;">
+                        <li><strong>Powers of <em>i</em>:</strong> Bahagi power dengan 4 → remainder tentukan jawapan (Trick JAM TANGAN!)</li>
+                        <li><strong>Format Jawapan:</strong> 3+4i, 3 + 4i, 4i+3, 3+4*i — semua diterima!</li>
+                        <li><strong>FOIL Trick:</strong> First→Outer→Inner→Last → kemudian ganti i²=−1</li>
+                        <li><strong>Argand Ingatan:</strong> Real = horizontal (kiri/kanan), Imaginary = vertical (atas/bawah)</li>
+                        <li><strong>"i² is shy":</strong> <em>i</em>² jadi negatif → −1 (bayangkan ia malu dan "turun" ke −1)</li>
+                    </ul>
+                </div>
+
+                <button class="collapsible" onclick="toggleColl(this)">⚠️ Common Mistakes to Avoid <span>▼</span></button>
+                <div class="coll-content">
+                    <ul style="line-height:2.1;margin-left:0;list-style:none;">
+                        <li>❌ Tulis 3<em>i</em> + 4 → ✅ 4 + 3<em>i</em></li>
+                        <li>❌ Lupa <em>i</em>² = −1 dalam multiplication</li>
+                        <li>❌ Tambah real dengan imaginary (3 + 2<em>i</em> ≠ 5<em>i</em>)</li>
+                        <li>❌ Confuse X-axis dan Y-axis dalam Argand</li>
+                        <li>❌ Sign error dalam subtraction</li>
+                        <li>✅ Gunakan Hint button bila stuck — bukan terus give up!</li>
+                        <li>✅ Check semua 4 FOIL terms dalam multiplication</li>
+                    </ul>
+                </div>
+
+                <button class="collapsible" onclick="toggleColl(this)">🎓 Strategi untuk Pelajar Lemah <span>▼</span></button>
+                <div class="coll-content">
+                    <h3 style="margin-bottom:8px;">Langkah-langkah yang disyorkan:</h3>
+                    <ol style="line-height:2.1;margin-left:16px;">
+                        <li>Baca kisah Hafiz → faham analogi GPS/motor AC dulu</li>
+                        <li>Master definisi <em>i</em> dan <em>i</em>² = −1 sebelum proceed</li>
+                        <li>Practice identify real/imaginary parts sampai confident (Slaid 3)</li>
+                        <li>Mula dengan operasi tambah & tolak sebelum darab</li>
+                        <li>Gunakan Argand diagram untuk visualisasi — plot sambil belajar</li>
+                        <li>Latihan Level 1 dulu → Level 2 → Level 3</li>
+                    </ol>
+                    <h3 style="margin:14px 0 8px;">Memory Anchors:</h3>
+                    <ul style="line-height:2.1;margin-left:16px;">
+                        <li><strong>GPS = Complex Number:</strong> Lat + Long = a + b<em>i</em></li>
+                        <li><strong>Jam tangan = Powers of i:</strong> Berulang setiap 4!</li>
+                        <li><strong>FOIL:</strong> First Outer Inner Last</li>
+                        <li><strong>RAH = Real Axis Horizontal</strong></li>
+                    </ul>
+                </div>
+
+                <div class="tips-box mt">
+                    <h3>🌟 Best Practices</h3>
+                    <ul class="tip-list">
+                        <li>Practice setiap slaid sebelum ke slaid berikutnya</li>
+                        <li>Guna "💡 Hint" dulu sebelum "Tunjuk Jawapan"</li>
+                        <li>Revisit kisah Hafiz bila rasa confuse tentang tujuan complex numbers</li>
+                        <li>Application terima pelbagai format jawapan — jangan risau format!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end .slides -->
+</div><!-- end .deck -->
+
+<!-- ===== SLIDE NAVIGATION (FIXED BOTTOM) ===== -->
+<div class="slide-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>◀</button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div class="slide-indicator" id="slideIndicator">Slaid 1 daripada 8</div>
+        <div class="slide-dots" id="slideDots"></div>
+    </div>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">▶</button>
+</div>
+
+<script>
+// =========================================================
+// STATE
+// =========================================================
+let currentSlide = 0;
+const totalSlides = 8;
+const slideNames = ['pengenalan','imaginary','rectangular','argand','operasi','latihan','panduan'];
+
+let currentSqrtProblem = { num: 16, answer: 4 };
+let currentPowerProblem = { power: 15, quotient: 3, remainder: 3, answer: '-i' };
+let currentOperationProblem = null;
+let currentIdentifyProblem = { a: 8, b: -6 };
+let currentPracticeProblem = null;
+let practiceStats = { correct: 0, wrong: 0 };
+let currentDifficulty = 'easy';
+let sqrtStep = 1, powerStep = 1, opStep = 1;
+let sqrtHintLevel = 0, powerHintLevel = 0, opHintLevel = 0;
+let argandCanvas, argandCtx;
+
+// =========================================================
+// SLIDE NAVIGATION
+// =========================================================
+function buildDots() {
+    const el = document.getElementById('slideDots');
+    el.innerHTML = '';
+    for (let i = 0; i < totalSlides; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => gotoSlide(i);
+        el.appendChild(d);
+    }
+}
+
+function gotoSlide(idx, tabBtn) {
+    // hide all slides
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+    document.getElementById('slide-' + idx).classList.add('active');
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    if (tabBtns[idx]) tabBtns[idx].classList.add('active');
+
+    currentSlide = idx;
+    updateNav();
+
+    // scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Init Argand if needed
+    if (idx === 3) setTimeout(initArgandDiagram, 150);
+}
+
+function changeSlide(dir) {
+    const next = currentSlide + dir;
+    if (next >= 0 && next < totalSlides) gotoSlide(next);
+}
+
+function updateNav() {
+    document.getElementById('prevBtn').disabled = currentSlide === 0;
+    document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+    document.getElementById('slideIndicator').textContent = 'Slaid ' + (currentSlide + 1) + ' daripada ' + totalSlides;
+    document.querySelectorAll('.dot').forEach((d, i) => {
+        d.className = 'dot' + (i === currentSlide ? ' active' : '');
+    });
+    // Scroll tab into view
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    if (tabBtns[currentSlide]) tabBtns[currentSlide].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+}
+
+// =========================================================
+// HAFIZ QUICK CHECK (Slide 0)
+// =========================================================
+function checkHafiz() {
+    const r = parseFloat(document.getElementById('hafiz-real').value);
+    const im = parseFloat(document.getElementById('hafiz-imag').value);
+    const fb = document.getElementById('hafiz-feedback');
+    if (isNaN(r) || isNaN(im)) {
+        fb.className = 'feedback error show';
+        fb.textContent = '❌ Sila isi kedua-dua nilai!';
+        return;
+    }
+    if (r === 3 && im === 4) {
+        fb.className = 'feedback success show';
+        fb.innerHTML = '🎉 Betul! Bilik Hafiz = <strong>z = <span class="real-part">3</span> + <span class="imag-coef">4</span><em>i</em></strong> → <span class="real-part">a = 3</span> (Baris), <span class="imag-coef">b = 4</span> (Tingkat). Pandai! 😄';
+    } else {
+        fb.className = 'feedback error show';
+        fb.textContent = '✗ Cuba lagi! Hint: Warden kata Baris = 3 → a = 3, dan Tingkat = 4 → b = 4. Jadi z = 3 + 4i.';
+    }
+}
+
+// =========================================================
+// FORMAT HELPERS
+// =========================================================
+function formatComplex(real, imag) {
+    let result = '';
+    if (real !== 0) {
+        result += '<span class="num-real">' + real + '</span>';
+    } else if (imag === 0) {
+        return '<span class="num-real">0</span>';
+    }
+    if (imag !== 0) {
+        if (real !== 0) {
+            result += imag > 0 ? ' + ' : ' − ';
+        } else {
+            if (imag < 0) result += '−';
+        }
+        const absI = Math.abs(imag);
+        if (absI === 1) result += '<em>i</em>';
+        else result += '<span class="num-imag">' + absI + '</span><em>i</em>';
+    }
+    return result || '<span class="num-real">0</span>';
+}
+
+function formatComplexText(real, imag) {
+    if (imag === 0) return String(real);
+    if (real === 0) {
+        if (imag === 1) return 'i';
+        if (imag === -1) return '-i';
+        return imag + 'i';
+    }
+    const sign = imag > 0 ? '+' : '-';
+    const absI = Math.abs(imag);
+    if (absI === 1) return real + sign + 'i';
+    return real + sign + absI + 'i';
+}
+
+function parseComplexInput(input) {
+    input = input.trim().replace(/\s/g, '').replace(/\*/g, '').replace(/×/g, '');
+    let real = 0, imag = 0, match;
+
+    if (input === 'i') return { real: 0, imag: 1 };
+    if (input === '-i') return { real: 0, imag: -1 };
+    if (input === '1') return { real: 1, imag: 0 };
+    if (input === '-1') return { real: -1, imag: 0 };
+
+    // Pure real
+    match = input.match(/^([+\-]?\d+\.?\d*)$/);
+    if (match) return { real: parseFloat(match[1]), imag: 0 };
+
+    // Pure imaginary like 4i or -4i or i
+    match = input.match(/^([+\-]?\d*\.?\d*)i$/);
+    if (match) {
+        const c = match[1];
+        if (c === '' || c === '+') return { real: 0, imag: 1 };
+        if (c === '-') return { real: 0, imag: -1 };
+        return { real: 0, imag: parseFloat(c) };
+    }
+
+    // a+bi or a-bi
+    match = input.match(/^([+\-]?\d+\.?\d*)([\+\-])(\d*\.?\d*)i$/);
+    if (match) {
+        real = parseFloat(match[1]);
+        const sign = match[2] === '+' ? 1 : -1;
+        const ic = match[3] || '1';
+        imag = parseFloat(ic) * sign;
+        return { real, imag };
+    }
+
+    // a+i or a-i
+    match = input.match(/^([+\-]?\d+\.?\d*)([\+\-])i$/);
+    if (match) return { real: parseFloat(match[1]), imag: match[2] === '+' ? 1 : -1 };
+
+    // bi+a or bi-a
+    match = input.match(/^([+\-]?\d*\.?\d*)i([\+\-])(\d+\.?\d*)$/);
+    if (match) {
+        const ic = match[1];
+        if (ic === '' || ic === '+') imag = 1;
+        else if (ic === '-') imag = -1;
+        else imag = parseFloat(ic);
+        real = parseFloat(match[3]) * (match[2] === '+' ? 1 : -1);
+        return { real, imag };
+    }
+
+    return { real: NaN, imag: NaN };
+}
+
+// =========================================================
+// SQRT SOLVER
+// =========================================================
+function checkSqrtStep1() {
+    const input = parseFloat(document.getElementById('sqrt16-input').value);
+    const fb = document.getElementById('sqrt-feedback1');
+    if (isNaN(input)) { fb.className='feedback error show'; fb.textContent='❌ Sila masukkan nombor!'; return; }
+    if (input === currentSqrtProblem.answer) {
+        fb.className='feedback success show';
+        fb.textContent='✓ Betul! √' + currentSqrtProblem.num + ' = ' + currentSqrtProblem.answer;
+        document.getElementById('sqrt16-input').className='correct';
+        document.getElementById('sqrt-step1').classList.add('completed');
+        document.getElementById('sqrt-step2').classList.remove('locked');
+        document.getElementById('sqrt-progress').style.width='50%';
+        sqrtStep = 2; sqrtHintLevel = 0;
+    } else {
+        fb.className='feedback error show';
+        fb.textContent='✗ Cuba lagi! Apa nombor × dirinya sendiri = ' + currentSqrtProblem.num + '?';
+        document.getElementById('sqrt16-input').className='incorrect';
+    }
+}
+
+function checkSqrtStep2() {
+    const input = document.getElementById('sqrt-final').value;
+    const fb = document.getElementById('sqrt-feedback2');
+    if (!input) { fb.className='feedback error show'; fb.textContent='❌ Sila masukkan jawapan!'; return; }
+    const parsed = parseComplexInput(input);
+    if (parsed.real === 0 && parsed.imag === currentSqrtProblem.answer) {
+        fb.className='feedback success show';
+        fb.innerHTML='🎉 Perfect! √(−' + currentSqrtProblem.num + ') = <strong>' + currentSqrtProblem.answer + 'i</strong>. Well done!';
+        document.getElementById('sqrt-final').className='correct';
+        document.getElementById('sqrt-step2').classList.add('completed');
+        document.getElementById('sqrt-progress').style.width='100%';
+    } else {
+        fb.className='feedback error show';
+        fb.textContent='✗ Cuba lagi. Format: ' + currentSqrtProblem.answer + 'i';
+        document.getElementById('sqrt-final').className='incorrect';
+    }
+}
+
+function resetSqrtSolver() {
+    sqrtStep = 1; sqrtHintLevel = 0;
+    ['sqrt16-input','sqrt-final'].forEach(id => { document.getElementById(id).value=''; document.getElementById(id).className=''; });
+    document.getElementById('sqrt-step1').classList.remove('completed');
+    document.getElementById('sqrt-step2').classList.add('locked','locked');
+    document.getElementById('sqrt-step2').classList.remove('completed');
+    document.getElementById('sqrt-feedback1').className='feedback';
+    document.getElementById('sqrt-feedback2').className='feedback';
+    document.getElementById('sqrt-progress').style.width='0%';
+}
+
+function newSqrtProblem() {
+    const squares = [4,9,16,25,36,49,64,81,100];
+    const num = squares[Math.floor(Math.random()*squares.length)];
+    currentSqrtProblem = { num, answer: Math.sqrt(num) };
+    document.getElementById('sqrt-q-text').innerHTML = 'Cuba selesaikan: <strong style="font-size:1.2rem;">√(−' + num + ') = ?</strong>';
+    document.getElementById('sqrt-num-disp').textContent = num;
+    document.getElementById('sqrt-num-label').textContent = num;
+    document.getElementById('sqrt-step2-eq').innerHTML = '√(−' + num + ') = ' + Math.sqrt(num) + ' × <em>i</em> = ?';
+    resetSqrtSolver();
+}
+
+function showSqrtHint() {
+    const fb = sqrtStep===1 ? document.getElementById('sqrt-feedback1') : document.getElementById('sqrt-feedback2');
+    sqrtHintLevel++;
+    if (sqrtStep === 1) {
+        if (sqrtHintLevel === 1) { fb.className='feedback hint show'; fb.textContent='💡 Hint: Cari nombor yang bila darab dengan dirinya sendiri dapat ' + currentSqrtProblem.num; }
+        else if (sqrtHintLevel === 2) { fb.className='feedback hint show'; fb.textContent='💡 Hint 2: Cuba ' + (currentSqrtProblem.answer-1) + ', ' + currentSqrtProblem.answer + ', atau ' + (currentSqrtProblem.answer+1); }
+        else { fb.className='feedback info show'; fb.textContent='📝 Jawapan: √' + currentSqrtProblem.num + ' = ' + currentSqrtProblem.answer; }
+    } else {
+        if (sqrtHintLevel === 1) { fb.className='feedback hint show'; fb.textContent='💡 Hint: Tulis nombor yang dapat tadi, kemudian tambah huruf i di belakang.'; }
+        else { fb.className='feedback info show'; fb.textContent='📝 Jawapan: ' + currentSqrtProblem.answer + 'i'; }
+    }
+}
+
+// =========================================================
+// POWERS OF i SOLVER
+// =========================================================
+function checkPowerStep1() {
+    const quotient = parseInt(document.getElementById('quotient-input').value);
+    const remainder = parseInt(document.getElementById('remainder-input').value);
+    const fb = document.getElementById('power-feedback1');
+    if (isNaN(quotient)||isNaN(remainder)) { fb.className='feedback error show'; fb.textContent='❌ Sila masukkan kedua-dua nilai!'; return; }
+    if (quotient===currentPowerProblem.quotient && remainder===currentPowerProblem.remainder) {
+        fb.className='feedback success show';
+        fb.textContent='✓ Betul! ' + currentPowerProblem.power + ' ÷ 4 = ' + quotient + ' remainder ' + remainder;
+        document.getElementById('quotient-input').className='correct';
+        document.getElementById('remainder-input').className='correct';
+        document.getElementById('power-step1').classList.add('completed');
+        document.getElementById('power-step2').classList.remove('locked');
+        document.getElementById('power-progress').style.width='50%';
+        powerStep = 2; powerHintLevel = 0;
+    } else {
+        fb.className='feedback error show';
+        fb.textContent='✗ Cuba lagi. Bahagi ' + currentPowerProblem.power + ' dengan 4 dan cari baki.';
+        document.getElementById('quotient-input').className='incorrect';
+        document.getElementById('remainder-input').className='incorrect';
+    }
+}
+
+function checkPowerStep2() {
+    const input = document.getElementById('power-final').value.trim();
+    const fb = document.getElementById('power-feedback2');
+    if (!input) { fb.className='feedback error show'; fb.textContent='❌ Sila masukkan jawapan!'; return; }
+    const p = parseComplexInput(input);
+    const ans = currentPowerProblem.answer;
+    let ok = false;
+    if (ans==='i' && p.real===0 && p.imag===1) ok=true;
+    if (ans==='-i' && p.real===0 && p.imag===-1) ok=true;
+    if (ans==='1' && p.real===1 && p.imag===0) ok=true;
+    if (ans==='-1' && p.real===-1 && p.imag===0) ok=true;
+    if (ok) {
+        fb.className='feedback success show';
+        fb.textContent='🎉 Excellent! i^' + currentPowerProblem.power + ' = ' + currentPowerProblem.answer;
+        document.getElementById('power-final').className='correct';
+        document.getElementById('power-step2').classList.add('completed');
+        document.getElementById('power-progress').style.width='100%';
+    } else {
+        const hints = ['remainder 0 → 1','remainder 1 → i','remainder 2 → -1','remainder 3 → -i'];
+        fb.className='feedback error show';
+        fb.textContent='✗ Cuba lagi. ' + hints[currentPowerProblem.remainder];
+        document.getElementById('power-final').className='incorrect';
+    }
+}
+
+function resetPowerSolver() {
+    powerStep = 1; powerHintLevel = 0;
+    ['quotient-input','remainder-input','power-final'].forEach(id => { document.getElementById(id).value=''; document.getElementById(id).className=''; });
+    document.getElementById('power-step1').classList.remove('completed');
+    document.getElementById('power-step2').classList.add('locked');
+    document.getElementById('power-step2').classList.remove('completed');
+    document.getElementById('power-feedback1').className='feedback';
+    document.getElementById('power-feedback2').className='feedback';
+    document.getElementById('power-progress').style.width='0%';
+}
+
+function newPowerProblem() {
+    const power = Math.floor(Math.random()*30)+5;
+    const quotient = Math.floor(power/4);
+    const remainder = power%4;
+    const answers = ['1','i','-1','-i'];
+    currentPowerProblem = { power, quotient, remainder, answer: answers[remainder] };
+    document.getElementById('power-problem').innerHTML = '<em>i</em><sup>' + power + '</sup> = ?';
+    document.getElementById('power-num1').textContent = power;
+    document.getElementById('power-num2').textContent = power;
+    resetPowerSolver();
+}
+
+function showPowerHint() {
+    const fb = powerStep===1 ? document.getElementById('power-feedback1') : document.getElementById('power-feedback2');
+    powerHintLevel++;
+    if (powerStep === 1) {
+        if (powerHintLevel===1) { fb.className='feedback hint show'; fb.textContent='💡 Hint: ' + currentPowerProblem.power + ' = (4 × ?) + ?'; }
+        else if (powerHintLevel===2) { fb.className='feedback hint show'; fb.textContent='💡 Hint 2: ' + currentPowerProblem.power + ' = 4 × ' + currentPowerProblem.quotient + ' + ?'; }
+        else { fb.className='feedback info show'; fb.textContent='📝 Jawapan: ' + currentPowerProblem.power + ' ÷ 4 = ' + currentPowerProblem.quotient + ' remainder ' + currentPowerProblem.remainder; }
+    } else {
+        if (powerHintLevel===1) { fb.className='feedback hint show'; fb.textContent='💡 Check pattern: remainder ' + currentPowerProblem.remainder; }
+        else { fb.className='feedback info show'; fb.textContent='📝 Jawapan: ' + currentPowerProblem.answer; }
+    }
+}
+
+// =========================================================
+// IDENTIFY PARTS
+// =========================================================
+function newIdentifyProblem() {
+    let a = Math.floor(Math.random()*21)-10;
+    let b = Math.floor(Math.random()*21)-10;
+    // ensure not both zero
+    if (a===0 && b===0) a = 3;
+    currentIdentifyProblem = { a, b };
+    document.getElementById('identify-problem').innerHTML = 'z = ' + formatComplex(a,b);
+    document.getElementById('real-part-input').value='';
+    document.getElementById('imag-part-input').value='';
+    document.getElementById('real-part-input').className='';
+    document.getElementById('imag-part-input').className='';
+    document.getElementById('identify-feedback').className='feedback';
+}
+
+function checkIdentifyParts() {
+    const rInput = parseFloat(document.getElementById('real-part-input').value);
+    const iInput = parseFloat(document.getElementById('imag-part-input').value);
+    const fb = document.getElementById('identify-feedback');
+    if (isNaN(rInput)||isNaN(iInput)) { fb.className='feedback error show'; fb.textContent='❌ Sila isi kedua-dua nilai!'; return; }
+    if (rInput===currentIdentifyProblem.a && iInput===currentIdentifyProblem.b) {
+        fb.className='feedback success show';
+        fb.innerHTML='🎉 Betul! <span class="real-part">Real part = ' + currentIdentifyProblem.a + '</span>, <span class="imag-coef">Imaginary part = ' + currentIdentifyProblem.b + '</span>';
+        document.getElementById('real-part-input').className='correct';
+        document.getElementById('imag-part-input').className='correct';
+    } else {
+        let hint = '✗ Cuba lagi. ';
+        if (rInput!==currentIdentifyProblem.a) hint += 'Real part tidak betul. ';
+        if (iInput!==currentIdentifyProblem.b) hint += 'Imaginary part tidak betul (hati-hati tanda negatif!).';
+        fb.className='feedback error show'; fb.textContent=hint;
+        document.getElementById('real-part-input').className='incorrect';
+        document.getElementById('imag-part-input').className='incorrect';
+    }
+}
+
+function showIdentifyAnswer() {
+    const fb = document.getElementById('identify-feedback');
+    fb.className = 'feedback info show';
+    fb.innerHTML = '📝 Jawapan: <span class="real-part">Real part (a) = ' + currentIdentifyProblem.a + '</span>, <span class="imag-coef">Imaginary part (b) = ' + currentIdentifyProblem.b + '</span>';
+}
+
+// =========================================================
+// ARGAND DIAGRAM
+// =========================================================
+function initArgandDiagram() {
+    argandCanvas = document.getElementById('argandCanvas');
+    if (!argandCanvas) return;
+    const container = argandCanvas.parentElement;
+    const size = Math.min(container.clientWidth - 20, 540);
+    argandCanvas.width = size;
+    argandCanvas.height = size;
+    argandCtx = argandCanvas.getContext('2d');
+    drawArgandGrid();
+    plotPoint();
+}
+
+function drawArgandGrid() {
+    const c = argandCanvas, ctx = argandCtx;
+    const w = c.width, h = c.height;
+    const cx = w/2, cy = h/2, sc = w/24;
+    ctx.clearRect(0,0,w,h);
+
+    // ── grid lines ──
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1;
+    for (let i=-10;i<=10;i++) { ctx.beginPath(); ctx.moveTo(cx+i*sc,0); ctx.lineTo(cx+i*sc,h); ctx.stroke(); }
+    for (let i=-10;i<=10;i++) { ctx.beginPath(); ctx.moveTo(0,cy+i*sc); ctx.lineTo(w,cy+i*sc); ctx.stroke(); }
+
+    // ── main axes ──
+    ctx.strokeStyle='#1e293b'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(w,cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,h); ctx.stroke();
+
+    // ── arrowheads ──
+    const as=10;
+    ctx.fillStyle='#1e293b';
+    // right arrow (positive R)
+    ctx.beginPath(); ctx.moveTo(w-4,cy); ctx.lineTo(w-4-as,cy-as/2); ctx.lineTo(w-4-as,cy+as/2); ctx.fill();
+    // left arrow (negative R)
+    ctx.beginPath(); ctx.moveTo(4,cy); ctx.lineTo(4+as,cy-as/2); ctx.lineTo(4+as,cy+as/2); ctx.fill();
+    // up arrow (positive i)
+    ctx.beginPath(); ctx.moveTo(cx,4); ctx.lineTo(cx-as/2,4+as); ctx.lineTo(cx+as/2,4+as); ctx.fill();
+    // down arrow (negative i)
+    ctx.beginPath(); ctx.moveTo(cx,h-4); ctx.lineTo(cx-as/2,h-4-as); ctx.lineTo(cx+as/2,h-4-as); ctx.fill();
+
+    // ── AXIS LABELS ──
+    const lbSz = Math.max(13, w/42);
+    ctx.font = 'bold ' + lbSz + 'px Nunito,sans-serif';
+
+    // Positive R label (right end)
+    ctx.fillStyle='#2563eb';
+    ctx.fillText('R', w - lbSz*1.8, cy - 8);
+
+    // Negative R label (left end)
+    ctx.fillStyle='#2563eb';
+    ctx.fillText('−R', 8, cy - 8);
+
+    // Positive i label (top end) — italic style
+    ctx.fillStyle='#db2777';
+    ctx.font = 'bold italic ' + lbSz + 'px Nunito,serif';
+    ctx.fillText('i', cx + 8, lbSz + 6);
+
+    // Negative i label (bottom end)
+    ctx.fillStyle='#db2777';
+    ctx.fillText('−i', cx + 6, h - 8);
+
+    // ── Origin label ──
+    ctx.font = Math.max(11,w/58) + 'px Nunito,sans-serif';
+    ctx.fillStyle='#4f46e5';
+    ctx.fillText('0', cx - 16, cy + 17);
+
+    // ── Tick marks & numbers ──
+    ctx.fillStyle='#64748b';
+    ctx.font = Math.max(9, w/62) + 'px Nunito,sans-serif';
+    for (let i=-10;i<=10;i++) {
+        if (i!==0 && i%2===0) {
+            // Real axis ticks (horizontal)
+            ctx.fillStyle='#2563eb';
+            ctx.fillText(i, cx+i*sc - (i<0?12:5), cy+17);
+            // Imaginary axis ticks (vertical) — show with i suffix
+            ctx.fillStyle='#db2777';
+            ctx.fillText(i, cx+7, cy-i*sc+4);
+        }
+    }
+}
+
+function plotPoint() {
+    const real = parseFloat(document.getElementById('plot-real').value)||0;
+    const imag = parseFloat(document.getElementById('plot-imag').value)||0;
+    if (!argandCtx) return;
+    drawArgandGrid();
+    const cx=argandCanvas.width/2, cy=argandCanvas.height/2, sc=argandCanvas.width/24;
+    const x=cx+real*sc, y=cy-imag*sc;
+    // dashed lines
+    argandCtx.setLineDash([4,4]);
+    argandCtx.strokeStyle='#94a3b8'; argandCtx.lineWidth=1.5;
+    argandCtx.beginPath(); argandCtx.moveTo(x,cy); argandCtx.lineTo(x,y); argandCtx.stroke();
+    argandCtx.beginPath(); argandCtx.moveTo(cx,y); argandCtx.lineTo(x,y); argandCtx.stroke();
+    argandCtx.setLineDash([]);
+    // vector
+    argandCtx.strokeStyle='#7c3aed'; argandCtx.lineWidth=2;
+    argandCtx.beginPath(); argandCtx.moveTo(cx,cy); argandCtx.lineTo(x,y); argandCtx.stroke();
+    // point
+    argandCtx.fillStyle='#db2777'; argandCtx.beginPath(); argandCtx.arc(x,y,7,0,2*Math.PI); argandCtx.fill();
+    argandCtx.strokeStyle='white'; argandCtx.lineWidth=2; argandCtx.beginPath(); argandCtx.arc(x,y,7,0,2*Math.PI); argandCtx.stroke();
+    // label
+    const lx=x+(real>=0?10:-45), ly=y+(imag>=0?-12:22);
+    argandCtx.fillStyle='#4f46e5';
+    argandCtx.font='bold ' + Math.max(11,argandCanvas.width/55) + 'px Nunito,sans-serif';
+    argandCtx.fillText('z=('+real+','+imag+')', lx, ly);
+    document.getElementById('plot-info').innerHTML = 'Plotted: z = <span class="real-part">' + real + '</span> + <span class="imag-coef">' + imag + '</span><em>i</em> → Paksi-R: <strong style="color:#2563eb;">' + real + '</strong>, Paksi-<em style="color:#db2777;font-weight:800;">i</em>: <strong style="color:#db2777;">' + imag + '</strong>';
+}
+
+function clearArgand() { drawArgandGrid(); document.getElementById('plot-info').innerHTML=''; }
+
+function plotExample(r,im) {
+    document.getElementById('plot-real').value=r;
+    document.getElementById('plot-imag').value=im;
+    if (!argandCtx) initArgandDiagram();
+    plotPoint();
+    document.getElementById('slide-3').scrollIntoView({behavior:'smooth'});
+}
+
+// =========================================================
+// OPERATION SOLVER
+// =========================================================
+function newOperationProblem() {
+    const type = document.getElementById('operation-type').value;
+    const range = type==='multiply' ? 6 : 9;
+    const a=Math.floor(Math.random()*(range*2+1))-range;
+    const b=Math.floor(Math.random()*(range*2+1))-range;
+    const c=Math.floor(Math.random()*(range*2+1))-range;
+    const d=Math.floor(Math.random()*(range*2+1))-range;
+    let realAnswer, imagAnswer, step1Desc, step2Desc, step1Title, step2Title;
+
+    if (type==='add') {
+        realAnswer=a+c; imagAnswer=b+d;
+        step1Title='Kira real parts (tambah)';
+        step2Title='Kira imaginary parts (tambah)';
+        step1Desc=a+' + '+c+' = ?';
+        step2Desc=b+' + '+d+' = ?';
+    } else if (type==='subtract') {
+        realAnswer=a-c; imagAnswer=b-d;
+        step1Title='Kira real parts (tolak)';
+        step2Title='Kira imaginary parts (tolak)';
+        step1Desc=a+' − '+c+' = ?';
+        step2Desc=b+' − '+d+' = ?';
+    } else {
+        realAnswer=a*c-b*d; imagAnswer=a*d+b*c;
+        step1Title='FOIL – Kira real part: ac − bd';
+        step2Title='FOIL – Kira imaginary part: ad + bc';
+        step1Desc='('+a+'×'+c+') − ('+b+'×'+d+') = '+a*c+' − '+b*d+' = ?';
+        step2Desc='('+a+'×'+d+') + ('+b+'×'+c+') = '+a*d+' + '+b*c+' = ?';
+    }
+
+    currentOperationProblem = { a,b,c,d,type,realAnswer,imagAnswer,step1Desc,step2Desc };
+
+    const opSym = { add:'+', subtract:'−', multiply:'×' };
+    document.getElementById('operation-problem').innerHTML =
+        '(<span class="num-real">'+a+'</span> + <span class="num-imag">'+b+'</span><em>i</em>) '+opSym[type]+
+        ' (<span class="num-real">'+c+'</span> + <span class="num-imag">'+d+'</span><em>i</em>) = ?';
+
+    document.getElementById('op-step1-title').textContent = step1Title;
+    document.getElementById('op-step2-title').textContent = step2Title;
+    document.getElementById('op-step1-desc').textContent = step1Desc;
+    document.getElementById('op-step2-desc').textContent = step2Desc;
+
+    resetOperationSolver();
+}
+
+function checkOpStep1() {
+    const input = parseFloat(document.getElementById('op-real-input').value);
+    const fb = document.getElementById('op-feedback1');
+    if (!currentOperationProblem) { fb.className='feedback error show'; fb.textContent='❌ Generate soalan dahulu!'; return; }
+    if (isNaN(input)) { fb.className='feedback error show'; fb.textContent='❌ Sila masukkan nombor!'; return; }
+    if (input === currentOperationProblem.realAnswer) {
+        fb.className='feedback success show';
+        fb.textContent='✓ Betul! Real part = ' + currentOperationProblem.realAnswer;
+        document.getElementById('op-real-input').className='correct';
+        document.getElementById('op-step1').classList.add('completed');
+        document.getElementById('op-step2').classList.remove('locked');
+        document.getElementById('op-progress').style.width='50%';
+        opStep=2; opHintLevel=0;
+    } else {
+        fb.className='feedback error show';
+        fb.textContent='✗ Cuba lagi! ' + currentOperationProblem.step1Desc;
+        document.getElementById('op-real-input').className='incorrect';
+    }
+}
+
+function checkOpStep2() {
+    const input = parseFloat(document.getElementById('op-imag-input').value);
+    const fb = document.getElementById('op-feedback2');
+    if (!currentOperationProblem) { fb.className='feedback error show'; fb.textContent='❌ Generate soalan dahulu!'; return; }
+    if (isNaN(input)) { fb.className='feedback error show'; fb.textContent='❌ Sila masukkan nombor!'; return; }
+    if (input === currentOperationProblem.imagAnswer) {
+        fb.className='feedback success show';
+        const ans = formatComplex(currentOperationProblem.realAnswer, currentOperationProblem.imagAnswer);
+        fb.innerHTML='🎉 Betul! Jawapan penuh: ' + ans;
+        document.getElementById('op-imag-input').className='correct';
+        document.getElementById('op-step2').classList.add('completed');
+        document.getElementById('op-progress').style.width='100%';
+    } else {
+        fb.className='feedback error show';
+        fb.textContent='✗ Cuba lagi! ' + currentOperationProblem.step2Desc;
+        document.getElementById('op-imag-input').className='incorrect';
+    }
+}
+
+function showOperationHint() {
+    if (!currentOperationProblem) return;
+    opHintLevel++;
+    const fb = opStep===1 ? document.getElementById('op-feedback1') : document.getElementById('op-feedback2');
+    const desc = opStep===1 ? currentOperationProblem.step1Desc : currentOperationProblem.step2Desc;
+    const ans = opStep===1 ? currentOperationProblem.realAnswer : currentOperationProblem.imagAnswer;
+    if (opHintLevel===1) { fb.className='feedback hint show'; fb.textContent='💡 Hint: ' + desc; }
+    else { fb.className='feedback info show'; fb.textContent='📝 Jawapan: ' + ans; }
+}
+
+function resetOperationSolver() {
+    opStep=1; opHintLevel=0;
+    ['op-real-input','op-imag-input'].forEach(id => { document.getElementById(id).value=''; document.getElementById(id).className=''; });
+    document.getElementById('op-step1').classList.remove('completed');
+    document.getElementById('op-step2').classList.add('locked');
+    document.getElementById('op-step2').classList.remove('completed');
+    document.getElementById('op-feedback1').className='feedback';
+    document.getElementById('op-feedback2').className='feedback';
+    document.getElementById('op-progress').style.width='0%';
+}
+
+// =========================================================
+// PRACTICE (LATIHAN)
+// =========================================================
+function setDifficulty(level, btn) {
+    currentDifficulty = level;
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function generatePracticeProblem() {
+    let a,b,c,d,type;
+    if (currentDifficulty==='easy') {
+        a=Math.floor(Math.random()*6)+1; b=Math.floor(Math.random()*6)+1;
+        c=Math.floor(Math.random()*6)+1; d=Math.floor(Math.random()*6)+1;
+        type=Math.random()<0.5?'add':'subtract';
+    } else if (currentDifficulty==='medium') {
+        a=Math.floor(Math.random()*13)-6; b=Math.floor(Math.random()*13)-6;
+        c=Math.floor(Math.random()*13)-6; d=Math.floor(Math.random()*13)-6;
+        type=['add','subtract','multiply'][Math.floor(Math.random()*3)];
+    } else {
+        a=Math.floor(Math.random()*21)-10; b=Math.floor(Math.random()*21)-10;
+        c=Math.floor(Math.random()*21)-10; d=Math.floor(Math.random()*21)-10;
+        type=['add','subtract','multiply'][Math.floor(Math.random()*3)];
+    }
+    let realAnswer,imagAnswer,problemText,solutionText;
+    const z1=formatComplexText(a,b), z2=formatComplexText(c,d);
+    if (type==='add') {
+        realAnswer=a+c; imagAnswer=b+d;
+        problemText='('+z1+') + ('+z2+')';
+        solutionText='Real: '+a+' + '+c+' = <strong>'+realAnswer+'</strong><br>Imaginary: '+b+' + '+d+' = <strong>'+imagAnswer+'</strong>';
+    } else if (type==='subtract') {
+        realAnswer=a-c; imagAnswer=b-d;
+        problemText='('+z1+') − ('+z2+')';
+        solutionText='Real: '+a+' − '+c+' = <strong>'+realAnswer+'</strong><br>Imaginary: '+b+' − '+d+' = <strong>'+imagAnswer+'</strong>';
+    } else {
+        realAnswer=a*c-b*d; imagAnswer=a*d+b*c;
+        problemText='('+z1+') × ('+z2+')';
+        solutionText='FOIL: F='+(a*c)+', O='+(a*d)+'i, I='+(b*c)+'i, L='+(b*d)+'i²<br>'+
+            'Real: '+(a*c)+' − '+(b*d)+' = <strong>'+realAnswer+'</strong><br>'+
+            'Imaginary: '+(a*d)+' + '+(b*c)+' = <strong>'+imagAnswer+'</strong>';
+    }
+    currentPracticeProblem = {a,b,c,d,type,realAnswer,imagAnswer,problemText,solutionText};
+    document.getElementById('practice-problem-display').innerHTML = problemText + ' = ?';
+    document.getElementById('practice-answer').value='';
+    document.getElementById('practice-feedback').className='feedback';
+    document.getElementById('practice-solution').style.display='none';
+}
+
+function checkPracticeAnswer() {
+    if (!currentPracticeProblem) { alert('Sila generate soalan dahulu!'); return; }
+    const input = document.getElementById('practice-answer').value.trim();
+    const fb = document.getElementById('practice-feedback');
+    if (!input) { fb.className='feedback error show'; fb.textContent='❌ Sila masukkan jawapan!'; return; }
+    const parsed = parseComplexInput(input);
+    if (isNaN(parsed.real)||isNaN(parsed.imag)) {
+        fb.className='feedback error show'; fb.textContent='❌ Format tidak sah. Cuba: 3+4i atau -2-5i';
+        practiceStats.wrong++; updatePracticeStats(); return;
+    }
+    if (Math.abs(parsed.real-currentPracticeProblem.realAnswer)<0.01 && Math.abs(parsed.imag-currentPracticeProblem.imagAnswer)<0.01) {
+        fb.className='feedback success show';
+        fb.innerHTML='🎉 Betul! Jawapan: <strong>' + formatComplexText(currentPracticeProblem.realAnswer, currentPracticeProblem.imagAnswer) + '</strong>';
+        practiceStats.correct++;
+    } else {
+        fb.className='feedback error show';
+        fb.innerHTML='✗ Salah. Cuba lagi atau klik "💡 Tunjuk Solution". Jawapan kamu: <strong>' + formatComplexText(parsed.real,parsed.imag) + '</strong>';
+        practiceStats.wrong++;
+    }
+    updatePracticeStats();
+}
+
+function showPracticeSolution() {
+    if (!currentPracticeProblem) { alert('Sila generate soalan dahulu!'); return; }
+    const sol = document.getElementById('practice-solution');
+    sol.innerHTML = '<strong>📝 Solution untuk: ' + currentPracticeProblem.problemText + '</strong><br>' +
+        currentPracticeProblem.solutionText + '<br>' +
+        '<strong>✅ Jawapan akhir: ' + formatComplexText(currentPracticeProblem.realAnswer, currentPracticeProblem.imagAnswer) + '</strong>';
+    sol.style.display='block';
+}
+
+function updatePracticeStats() {
+    document.getElementById('correct-count').textContent=practiceStats.correct;
+    document.getElementById('wrong-count').textContent=practiceStats.wrong;
+    const total=practiceStats.correct+practiceStats.wrong;
+    document.getElementById('accuracy').textContent=(total>0?Math.round(practiceStats.correct/total*100):0)+'%';
+}
+
+function resetPracticeScore() {
+    if (confirm('Reset score? Ini akan clear semua statistics.')) {
+        practiceStats={correct:0,wrong:0};
+        updatePracticeStats();
+        document.getElementById('practice-feedback').className='feedback';
+        document.getElementById('practice-solution').style.display='none';
+    }
+}
+
+// =========================================================
+// COLLAPSIBLE
+// =========================================================
+function toggleColl(el) {
+    el.classList.toggle('open-btn');
+    const content = el.nextElementSibling;
+    content.classList.toggle('open');
+    el.querySelector('span').textContent = content.classList.contains('open') ? '▲' : '▼';
+}
+
+// =========================================================
+// INIT
+// =========================================================
+window.onload = function() {
+    buildDots();
+    updateNav();
+    newSqrtProblem();
+    newPowerProblem();
+    newOperationProblem();
+    newIdentifyProblem();
+    updatePracticeStats();
+};
+
+window.addEventListener('resize', function() {
+    if (currentSlide===3 && argandCanvas) initArgandDiagram();
+});
+</script>
+</body>
+</html>
